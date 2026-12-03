@@ -4,3 +4,21 @@ dist/
 .DS_Store
 .env*
 !.env.example
+
+# Local AI instructions and workflow configuration
+AGENTS.md
+AGENTS.override.md
+CLAUDE.md
+GEMINI.md
+.agents/
+.codex/
+.cursor/
+.claude/
+.gemini/
+.cursorrules
+.cursorignore
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+.github/agents/
+.github/skills/

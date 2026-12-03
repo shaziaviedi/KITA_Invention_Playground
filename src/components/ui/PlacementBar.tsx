@@ -1,0 +1,66 @@
+import { RotateCw, X, MousePointer2 } from "lucide-react";
+import { getPartDefinition } from "../../parts/catalog";
+import { useProjectStore } from "../../state/useProjectStore";
+import { endpointKey } from "../../editor/assembly";
+import type { SocketEndpoint } from "../../state/types";
+
+export function PlacementBar() {
+  const kind = useProjectStore((s) => s.placementKind);
+  const parts = useProjectStore((s) => s.project.parts);
+  const available = useProjectStore((s) => s.placementTargets);
+  const rotate = useProjectStore((s) => s.rotatePlacement);
+  const cancel = useProjectStore((s) => s.beginPlacement);
+  const add = useProjectStore((s) => s.addPart);
+  const attach = useProjectStore((s) => s.placeAtSocket);
+  if (!kind) return null;
+  const definition = getPartDefinition(kind);
+  const targets = available.map((endpoint) => {
+    const index = parts.findIndex((part) => part.id === endpoint.partId);
+    return {
+      endpoint,
+      label: `${getPartDefinition(parts[index].kind).name} ${index + 1} — ${endpoint.socketId}`,
+    };
+  });
+  return (
+    <div className="placement-bar">
+      <span>
+        <MousePointer2 size={17} />
+        <strong>Place {definition.name}</strong>
+      </span>
+      <div className="placement-actions">
+        <button onClick={rotate} title="Rotate placement 90° (R)">
+          <RotateCw size={15} />
+          90°
+        </button>
+        <button onClick={() => add(kind)}>Place on grid</button>
+        {!!targets.length && (
+          <select
+            aria-label="Attach new part to a free socket"
+            value=""
+            onChange={(event) =>
+              attach(JSON.parse(event.target.value) as SocketEndpoint)
+            }
+          >
+            <option value="" disabled>
+              Connect to…
+            </option>
+            {targets.map((target) => (
+              <option
+                key={endpointKey(target.endpoint)}
+                value={JSON.stringify(target.endpoint)}
+              >
+                {target.label}
+              </option>
+            ))}
+          </select>
+        )}
+        <button onClick={() => cancel(null)} aria-label="Cancel placement">
+          <X size={17} />
+        </button>
+      </div>
+      <p>
+        Click a free spot or a matching dot. Green fits; rose needs more space.
+      </p>
+    </div>
+  );
+}

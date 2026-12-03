@@ -1,9 +1,59 @@
-import { RoundedBox } from '@react-three/drei';
-export function Treasure() {
-  return <group>
-    <RoundedBox args={[0.85, 0.55, 0.65]} radius={0.06} castShadow><meshStandardMaterial color="#b97c44" roughness={0.8} /></RoundedBox>
-    <mesh position={[0, 0.27, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.325, 0.325, 0.85, 24, 1, false, 0, Math.PI]} /><meshStandardMaterial color="#F5BE60" /></mesh>
-    {[-0.28, 0.28].map(x => <mesh key={x} position={[x, 0.04, 0.335]}><boxGeometry args={[0.08, 0.48, 0.025]} /><meshStandardMaterial color="#F5BE60" /></mesh>)}
-    <mesh position={[0, 0.08, 0.36]}><boxGeometry args={[0.15, 0.16, 0.05]} /><meshStandardMaterial color="#423831" /></mesh>
-  </group>;
+import { RoundedBox } from "@react-three/drei";
+import { getPartDefinition } from "../../parts/catalog";
+import { palette } from "../../styles/palette";
+
+export function Treasure({
+  color = palette.honeycomb,
+  opacity = 1,
+}: {
+  color?: string;
+  opacity?: number;
+}) {
+  const [x, y, z] = getPartDefinition("treasure").size;
+  const material = (shade: string) => (
+    <meshStandardMaterial
+      color={shade}
+      roughness={0.7}
+      transparent={opacity < 1}
+      opacity={opacity}
+    />
+  );
+  return (
+    <group>
+      <RoundedBox
+        args={[x, y * 0.64, z]}
+        position={[0, -y * 0.18, 0]}
+        radius={0.045}
+        castShadow
+        receiveShadow
+      >
+        {material(palette["dark-oak"])}
+      </RoundedBox>
+      <RoundedBox
+        args={[x, y * 0.36, z]}
+        position={[0, y * 0.32, 0]}
+        radius={0.08}
+        castShadow
+      >
+        {material(color)}
+      </RoundedBox>
+      {[-0.3, 0.3].map((fraction) => (
+        <RoundedBox
+          key={fraction}
+          args={[x * 0.09, y * 0.64, 0.025]}
+          position={[x * fraction, -y * 0.18, z / 2]}
+          radius={0.005}
+        >
+          {material(color)}
+        </RoundedBox>
+      ))}
+      <RoundedBox
+        args={[x * 0.16, y * 0.23, 0.05]}
+        position={[0, y * 0.05, z / 2]}
+        radius={0.015}
+      >
+        {material(palette.lazuli)}
+      </RoundedBox>
+    </group>
+  );
 }

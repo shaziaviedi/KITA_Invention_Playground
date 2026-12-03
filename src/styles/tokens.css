@@ -1,21 +1,11 @@
 :root {
-  --jade: #80957A;
-  --lazuli: #203864;
-  --honeycomb: #F5BE60;
-  --violet: #AFA6CB;
-  --orchid: #A42670;
-  --peach: #E59470;
-  --astro-dust: #985454;
-  --dark-oak: #423831;
-  --off-white: #F8F5EF;
-  --paper: #fffcf7;
-  --ink: #34382f;
-  --muted: #6b6c61;
-  --line: #deded2;
-  --soft-jade: #e9ede2;
-  --soft-violet: #e8e4ef;
-  --font-body: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Avenir Next', 'Trebuchet MS', sans-serif;
+  color-scheme: dark;
+  --background: var(--night, #111827);
+  --surface: var(--navy, #19243a);
+  --surface-raised: var(--slate, #26334c);
+  --ink: var(--off-white);
+  --font-body: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-body);
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -29,15 +19,10 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --space-8: 4rem;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.5rem;
-  --radius-xl: 2rem;
-  --radius-pill: 999px;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
   --border: 1px solid var(--line);
-  --shadow-card: 0 7px 20px #42383107;
-  /* CSS variables cannot be used in media query conditions. Matching breakpoint
-     tokens document the literal values used in global.css. */
+  /* Media queries use matching literals because custom properties cannot be query conditions. */
   --breakpoint-mobile: 640px;
   --breakpoint-tablet: 960px;
   --breakpoint-desktop: 1200px;
