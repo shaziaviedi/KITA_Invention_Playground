@@ -45,6 +45,7 @@ export const useSimulationStore = create<SimulationStore>((set, get) => {
       section: s.section,
       cargo: s.cargo,
       build: engine.prepared.build,
+      evidence: { ...engine.evidence },
     });
   };
   return {

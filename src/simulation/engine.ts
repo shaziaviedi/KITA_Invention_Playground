@@ -10,7 +10,12 @@ import { COURSE } from "./course";
 import { isInsideRegion } from "./courseGeometry";
 import { PHYSICS } from "./constants";
 import { evaluateTest } from "./evaluation";
-import type { Controls, CargoStatus, SimulationSnapshot } from "./types";
+import type {
+  Controls,
+  CargoStatus,
+  SimulationSnapshot,
+  TestEvidence,
+} from "./types";
 import {
   prepareAssembly,
   localPosition,
@@ -38,6 +43,14 @@ export class VoyageSimulation {
   readonly groups: SimulatedGroup[];
   readonly primary: SimulatedGroup;
   snapshot: SimulationSnapshot;
+  readonly evidence: TestEvidence = {
+    maxTiltRadians: 0,
+    rocksTouched: 0,
+    hasConnectedPropulsion: false,
+    poweredSeconds: 0,
+  };
+  private readonly fixedColliderIds: Map<number, string>;
+  private readonly touchedRocks = new Set<string>();
   private steps = 0;
   private accumulator = 0;
   private wetFor = 0;
@@ -54,7 +67,7 @@ export class VoyageSimulation {
     this.prepared = prepareAssembly(assembly);
     this.world.timestep = PHYSICS.step;
     this.world.numSolverIterations = PHYSICS.solverIterations;
-    addCourseColliders(this.world);
+    this.fixedColliderIds = addCourseColliders(this.world);
     const rotation = new Quaternion().setFromAxisAngle(
       new Vector3(0, 1, 0),
       COURSE.launch.heading,
@@ -238,13 +251,20 @@ export class VoyageSimulation {
       Math.min(1, Math.max(0, (z - launchZ) / (finishZ - launchZ))),
     );
     const speed = new Vector3().copy(this.primary.body.linvel()).length();
-    const inContact = this.primary.colliders.some((c) => {
-      let hit = false;
-      this.world.contactPairsWith(c, (other) => {
-        if (other.parent() === null) hit = true;
+    let inContact = false;
+    for (const collider of this.primary.colliders) {
+      this.world.contactPairsWith(collider, (other) => {
+        if (other.parent() !== null) return;
+        inContact = true;
+        this.world.contactPair(collider, other, (manifold) => {
+          // Proximity-only pairs are not evidence of a rock collision.
+          if (manifold.numSolverContacts() === 0) return;
+          const id = this.fixedColliderIds.get(other.handle);
+          if (id && COURSE.rocks.some((rock) => rock.id === id))
+            this.touchedRocks.add(id);
+        });
       });
-      return hit;
-    });
+    }
     const duration = this.steps > 0 ? PHYSICS.step : 0;
     this.wetFor = wet ? this.wetFor + duration : 0;
     this.unsupportedFor = !supported ? this.unsupportedFor + duration : 0;
@@ -262,6 +282,17 @@ export class VoyageSimulation {
     const powered = this.primary.parts.some((p) =>
       poweredPropeller(p.id, this.prepared.assembly),
     );
+    const up = new Vector3(0, 1, 0).applyQuaternion(
+      new Quaternion().copy(this.primary.body.rotation()),
+    );
+    this.evidence.maxTiltRadians = Math.max(
+      this.evidence.maxTiltRadians,
+      Math.acos(Math.max(-1, Math.min(1, up.y))),
+    );
+    this.evidence.rocksTouched = this.touchedRocks.size;
+    this.evidence.hasConnectedPropulsion = powered;
+    if (powered && Math.abs(input.throttle) > 0)
+      this.evidence.poweredSeconds += duration;
     this.stuckFor =
       inContact &&
       Math.hypot(this.primary.body.linvel().x, this.primary.body.linvel().z) <

@@ -174,6 +174,7 @@ describe("design consequences", () => {
       "failure",
     );
     expect(sim.snapshot.cargo).toBe("wet");
+    expect(sim.evidence.maxTiltRadians).toBeGreaterThan(Math.PI / 3);
     sim.dispose();
   });
   it("collides with obstacles according to the actual width", () => {
@@ -185,6 +186,7 @@ describe("design consequences", () => {
     expect(sim.snapshot.progress).toBeLessThan(0.6);
     expect(sim.snapshot.result?.outcome).not.toBe("success");
     expect(sim.primary.body.translation().z).toBeLessThan(0.6);
+    expect(sim.evidence.rocksTouched).toBeGreaterThan(0);
     sim.dispose();
   });
   it("repeats identical builds and fixed-step inputs exactly without changing editor data", () => {
@@ -198,6 +200,7 @@ describe("design consequences", () => {
       second.step(input);
     }
     expect(first.snapshot).toEqual(second.snapshot);
+    expect(first.evidence).toEqual(second.evidence);
     expect(first.primary.body.translation()).toEqual(
       second.primary.body.translation(),
     );
@@ -274,6 +277,7 @@ describe("physical inputs and cargo", () => {
     for (let i = 0; i < 40; i++)
       second.advance(1 / 20, { throttle: 1, steer: 0 });
     expect(first.snapshot).toEqual(second.snapshot);
+    expect(first.evidence).toEqual(second.evidence);
     expect(first.primary.body.translation()).toEqual(
       second.primary.body.translation(),
     );

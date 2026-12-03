@@ -24,7 +24,7 @@ npm run preview
 - Drag a library part into the 3D workspace, or choose a part and click to place it. A green preview fits; a pink preview is blocked. Placement stays active if rejected.
 - The placement bar also offers **Place on grid** and a keyboard-accessible **Attach to a socket** menu. The menu aligns compatible pieces automatically; grid placement searches for available space.
 - Select existing pieces in the scene or the inspector dropdown. Move and rotate with the 3D handles or numeric fields; press Enter or leave a field to apply. Invalid transforms restore the last saved position.
-- Duplicate, delete, disconnect, undo/redo, rename, clear with confirmation, and reset the camera. Undo includes connections and component settings, not just geometry.
+- Duplicate, delete, disconnect, undo/redo, rename, reset the workspace with confirmation, and reset the camera. Undo includes connections and component settings, not just geometry.
 - Drag to orbit, right-drag to pan, and scroll/pinch to zoom.
 - Shortcuts: **G** move, **R** rotate (or turn the pending piece 90°), **Ctrl/⌘ D** duplicate, **Delete/Backspace** remove, **Escape** cancel placement/deselect, **Ctrl/⌘ Z** undo, **Ctrl/⌘ Shift Z** redo. Editor shortcuts pause inside form fields and dialogs.
 
@@ -49,7 +49,9 @@ Y points up. Positions and dimensions use editor units (**1 unit = 10 cm**), rot
 
 The shared Zustand project holds parts, connections, settings, name, and project identity. Geometry, links, and properties remain intact across Build and Testing views and are automatically saved to localStorage. Storage failures are shown rather than reported as successful saves.
 
-Schema version 2 keeps the original `kita-project-v1` storage key and migrates older saved projects. Existing IDs, colors, positions, and rotations are preserved; original overlaps remain untouched and never become implicit connections. Future edits enforce the new placement rules. Saved graphs are validated for endpoint existence, compatibility, alignment, unique IDs, and socket occupancy before loading.
+The `kita-inventions-v1` library stores all saved inventions and the active invention ID in one versioned envelope. Each invention remains project schema version 2. The existing `kita-project-v1` save is imported when no library exists; that legacy key is kept untouched. Existing IDs, colors, positions, rotations, connections, and functional settings survive migration. Legacy overlaps remain unchanged and never become implicit connections. Saved graphs are validated for endpoint existence, compatibility, alignment, unique IDs, and socket occupancy before loading.
+
+**Save invention** writes the current draft immediately. **Inventions** opens the library; **New invention** saves the current draft before creating another ID, and **Load** preserves the open draft before switching. Undo/redo and selection reset on project changes so edits cannot cross between inventions. Each edit also autosaves its invention. Reset requires confirmation, atomically saves a separate “before reset” copy, then clears the current workspace. The original invention keeps its test history, and Undo can restore its pieces. New/load/reset are blocked when the current work cannot be saved safely. An unreadable library is never silently replaced; errors remain visible, and in-memory work stays open.
 
 Selection, pending placement, camera state, view, and up to 30 undo snapshots are transient. Browser data stays on this device and origin; clearing it removes projects. Changing development-server ports opens a different storage area.
 
@@ -59,9 +61,10 @@ Selection, pending placement, camera state, view, and up to 30 undo snapshots ar
 src/
   pages/                   HomePage, BuildPage, TestPage
   components/
-    ui/                    Library, thumbnails, placement bar, inspector, controls/dialogs
+    ui/                    Library, inspector, guide, reflections, onboarding, controls/dialogs
     scene/                 R3F scenes, editable parts, socket markers, visual models
       course/              Reusable world geometry, shared GPU assets, camera controls
+  learning/                Pure observation, comparison, and optional guide rules
   parts/catalog.ts         Shared typed part definitions and physical/functional metadata
   editor/
     assembly.ts            Pure oriented collision, socket alignment, and connection rules
@@ -82,7 +85,7 @@ src/
     tokens.css             Semantic dark theme, typography, spacing, borders, breakpoints
     global.css             Solid dark UI, home, modals, and course-preview styles
     editor.css             Parts library, construction workspace, and inspector styles
-  utils/                   Validated project migration and test-history persistence
+  utils/                   Validated invention-library migration and test/reflection persistence
   App.tsx                  View navigation, lazy views, page title/focus updates
   main.tsx                 Palette initialization and React entry point
 ```
@@ -93,7 +96,7 @@ Tests sit beside the editor, store, storage, course geometry, and camera code. N
 
 The interface uses solid dark surfaces, the KITA palette, and contemporary sans-serif type. Spacing and alignment group related controls; selected states and field focus use Honeycomb. Headings use sentence case and normal letter spacing. The homepage, builder, course preview, library, and dialogs avoid decorative pills, eyebrows, gradients, textures, excessive borders, and repeated copy.
 
-The center workspace remains dominant. Numeric editing, socket/component menus, and property inspection remain available without crowding the scene. Part properties expand on demand. The right panel places Start test first, then the course overview and a log of real attempts, newest first.
+The center workspace remains dominant. Numeric editing, socket/component menus, and property inspection remain available without crowding the scene. Part properties expand on demand. The right panel places Start test first, then the course overview and a chronological log of real attempts. Each entry shows distance, duration, and a main observation; Inspect attempt opens its details, a comparison with the previous attempt, optional guidance, and a reflection.
 
 ## Treasure Voyage environment
 
@@ -113,7 +116,17 @@ The test shows simulation time remaining, furthest course progress, cargo status
 
 Success requires every treasure chest to enter the finish region dry and supported or secured. Treasure entering water, losing support, sinking, sustained obstruction under power, and the 180-second limit cause real failures. Brief rock contacts do not fail a test. No scripted movement, random outcomes, or automatic navigation is used in the application.
 
-The last 100 attempt records are stored separately under `kita-test-history-v1`. They include project ID, attempt number, outcome/reason, elapsed simulation time, horizontal distance, furthest progress/section, cargo state, total mass, maximum displacement, center of mass, width, separate group count, powered propellers, and rudders. Old project data remains at schema version 2 and retains its existing storage key. Invalid log entries are discarded; write failures show a storage warning. Active runs are transient and are not resumed after a page reload.
+The last 100 attempt records are stored separately under `kita-test-history-v1`. They include project ID, attempt number, outcome/reason, elapsed simulation time, horizontal distance, furthest progress/section, cargo state, total mass, maximum displacement, center of mass, width, separate group count, powered propellers, and rudders. Older records without evidence or reflections remain readable. Project IDs keep attempts associated with their own invention when switching saves. Invalid log entries are discarded; write failures show a storage warning. Active runs are transient and are not resumed after a page reload.
+
+## Learning through experiments
+
+The optional **Inventor guide** appears after an actual test and when inspecting a previous attempt. Nudge asks an open-ended question, Clue introduces a principle, and Explain gives more context. Pure rules in `learning/inventorGuide.ts` use recorded results and measured evidence; they cannot change parts, settings, connections, or outcomes. There are no grades, rankings, speed rewards, or supplied vehicle solutions.
+
+New records include the main body's maximum tilt, distinct rocks contacted by the contact solver, whether that body had connected propulsion, and time spent requesting power. Tipping guidance needs measured tilt with wet cargo. Rock observations need actual contact data. Lack-of-movement guidance distinguishes unavailable propulsion from unused controls where evidence exists. Sinking/overload, lost cargo, obstruction, and timeout use actual failure conditions. These are useful leads, not a complete diagnosis: the main body may tip while loose cargo behaves separately, and contact with a rock does not prove it caused the eventual failure. Older attempts never receive invented tilt or collision measurements.
+
+**Add a reflection** is a closed, optional disclosure after a test and in its inspection dialog. “What did you notice?” and “What might you change?” accept up to 360 characters each and save as the learner writes. No form blocks another attempt or returning to Build. Failed reflection writes retain the text in memory and show a warning. Reflections stay with their attempt across project switches and reloads, within the existing 100-record history limit. Comparisons describe cargo and course sections without rewarding faster designs.
+
+**Quick introduction** in the header, or **Show me around** in an empty workspace, opens a short optional walkthrough. It covers selection, socket connections, movement/rotation, propulsion, tests, observations, and revising a design. The first demonstrations are interactive SVG practice illustrations, clearly separated from the learner's actual invention. They never create parts or simulate a crossing. Back, Next, Skip, Escape, and close controls work without completing the introduction. Reduced-motion preferences remove demonstration transitions. Native dialogs trap focus and restore it to the opener; labeled fields, disclosures, text actions, and focus indicators remain keyboard accessible.
 
 ## Physics model and limitations
 

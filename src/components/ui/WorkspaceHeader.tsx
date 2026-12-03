@@ -1,3 +1,5 @@
+import { InventionLibrary } from "./InventionLibrary";
+import { Onboarding } from "./Onboarding";
 import { useSimulationStore } from "../../state/useSimulationStore";
 import { useState } from "react";
 import {
@@ -8,6 +10,8 @@ import {
   Redo2,
   House,
   HelpCircle,
+  FolderOpen,
+  Save,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { IconButton } from "./IconButton";
@@ -19,6 +23,8 @@ export function WorkspaceHeader() {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(store.project.name);
   const [help, setHelp] = useState(false);
+  const [fileMessage, setFileMessage] = useState("");
+  const [libraryOpen, setLibraryOpen] = useState(false);
   return (
     <>
       <header className="workspace-header">
@@ -61,6 +67,27 @@ export function WorkspaceHeader() {
                 ? "Saved on this device"
                 : "New invention"}
           </span>
+          <IconButton
+            label="Save invention"
+            onClick={() =>
+              setFileMessage(
+                store.saveInvention() ? "Invention saved in this browser." : "",
+              )
+            }
+          >
+            <Save size={18} />
+          </IconButton>
+          <button
+            className="inventions-button"
+            onClick={() => {
+              useSimulationStore.getState().pause();
+              store.refreshInventions();
+              setLibraryOpen(true);
+            }}
+          >
+            <FolderOpen size={18} />
+            Inventions
+          </button>
           {store.view === "build" && (
             <div className="history-controls">
               <IconButton
@@ -80,7 +107,7 @@ export function WorkspaceHeader() {
             </div>
           )}
           <IconButton
-            label="Building help"
+            label="Quick introduction"
             onClick={() => {
               useSimulationStore.getState().pause();
               setHelp(true);
@@ -96,6 +123,16 @@ export function WorkspaceHeader() {
           </IconButton>
         </div>
       </header>
+      {store.storageWarning && (
+        <div className="storage-warning" role="alert">
+          {store.storageWarning}
+        </div>
+      )}
+      {fileMessage && !store.storageWarning && (
+        <p className="file-feedback" role="status">
+          {fileMessage}
+        </p>
+      )}
       {renaming && (
         <Modal title="Name your invention" onClose={() => setRenaming(false)}>
           <form
@@ -125,35 +162,9 @@ export function WorkspaceHeader() {
           </form>
         </Modal>
       )}
-      {help && (
-        <Modal title="Build your way" onClose={() => setHelp(false)}>
-          <p>
-            Drag a piece from the library, or choose one and click a free spot.
-          </p>
-          <ul className="help-list">
-            <li>
-              Gold dots join pieces. Rose dots link power. Violet dots lock
-              cargo. Green dots are connected.
-            </li>
-            <li>
-              Click a matching dot or use the attachment menu to connect a
-              piece.
-            </li>
-            <li>
-              Move (G), rotate (R), duplicate (Ctrl/⌘ D), or delete a selected
-              piece. Undo brings an edit back.
-            </li>
-            <li>Drag to look around, right-drag to pan, and scroll to zoom.</li>
-            <li>
-              Use the piece menu and number fields for precise edits. Each
-              position unit is 10 cm.
-            </li>
-          </ul>
-          <p>
-            Add a treasure chest, then start a test. Use W A S D, arrow keys, or
-            the onscreen controls to drive.
-          </p>
-        </Modal>
+      {help && <Onboarding onClose={() => setHelp(false)} />}
+      {libraryOpen && (
+        <InventionLibrary onClose={() => setLibraryOpen(false)} />
       )}
     </>
   );

@@ -1,3 +1,4 @@
+import { AttemptReview } from "../components/ui/AttemptReview";
 import { useState } from "react";
 import { CornerUpLeft, Play, RotateCcw, Pause } from "lucide-react";
 import { WorkspaceHeader } from "../components/ui/WorkspaceHeader";
@@ -13,6 +14,18 @@ export function TestPage() {
   const project = useProjectStore((s) => s.project);
   const status = useSimulationStore((s) => s.status);
   const snapshot = useSimulationStore((s) => s.snapshot);
+  const tests = useProjectStore((s) => s.tests);
+  const requestId = useSimulationStore((s) => s.request?.id);
+  const attempt = tests.find((test) => test.id === requestId);
+  const previous = attempt
+    ? tests
+        .filter(
+          (test) =>
+            test.projectId === attempt.projectId &&
+            test.attempt < attempt.attempt,
+        )
+        .sort((a, b) => b.attempt - a.attempt)[0]
+    : undefined;
   const error = useSimulationStore((s) => s.error);
   const [cameraMode, setCameraMode] = useState<CourseCameraMode>(
     status === "idle" ? "overview" : "follow",
@@ -147,6 +160,9 @@ export function TestPage() {
                     )
                   )}
                 </div>
+                {result && attempt && (
+                  <AttemptReview test={attempt} previous={previous} />
+                )}
                 {!result && (
                   <button
                     className="button button-outline"

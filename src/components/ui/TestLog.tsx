@@ -1,53 +1,82 @@
+import { useState, useRef, useEffect } from "react";
 import { useProjectStore } from "../../state/useProjectStore";
-import { reasonText, type TestRecord } from "../../simulation/types";
-function attemptTitle(test: TestRecord) {
-  return test.outcome === "success"
-    ? "Treasure delivered"
-    : test.outcome === "stopped"
-      ? "Stopped"
-      : reasonText[test.reason!];
-}
+import { attemptTitle, mainObservation } from "../../learning/inventorGuide";
+import { AttemptReview } from "./AttemptReview";
+import { Modal } from "./Modal";
 export function TestLog() {
   const tests = useProjectStore((s) => s.tests);
   const id = useProjectStore((s) => s.project.id);
+  const list = useRef<HTMLOListElement>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const attempts = tests
     .filter((t) => t.projectId === id)
     .slice()
-    .reverse();
+    .sort(
+      (a, b) =>
+        a.attempt - b.attempt ||
+        Date.parse(a.startedAt) - Date.parse(b.startedAt),
+    );
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [id, attempts.length]);
+  const selectedIndex = attempts.findIndex((test) => test.id === selectedId);
+  const selected = attempts[selectedIndex];
   return (
     <section className="test-history" aria-labelledby="test-log-heading">
       <h2 id="test-log-heading">Test log</h2>
       {attempts.length ? (
-        <ol className="test-log">
+        <ol
+          ref={list}
+          className="test-log"
+          tabIndex={0}
+          aria-label="Attempts in chronological order"
+        >
           {attempts.map((test) => (
             <li key={test.id}>
               <strong>
                 Attempt {test.attempt} · {attemptTitle(test)}
               </strong>
               <p>
-                {test.duration.toFixed(1)}s · {Math.round(test.progress * 100)}%
-                · {test.distanceM.toFixed(1)} m · {test.section} · Cargo{" "}
-                {test.cargo}
+                {test.distanceM.toFixed(1)} m · {test.duration.toFixed(1)}s
               </p>
-              <p>
-                {test.build.massKg.toFixed(2)} kg ·{" "}
-                {(test.build.displacedVolumeM3 * 1000).toFixed(1)} L
-                displacement · {test.build.groups}{" "}
-                {test.build.groups === 1
-                  ? "connected group"
-                  : "separate groups"}{" "}
-                · {test.build.poweredPropellers} powered{" "}
-                {test.build.poweredPropellers === 1
-                  ? "propeller"
-                  : "propellers"}{" "}
-                · {test.build.rudders}{" "}
-                {test.build.rudders === 1 ? "rudder" : "rudders"}
-              </p>
+              <p>{mainObservation(test)}</p>
+              {(test.reflection?.noticed || test.reflection?.nextChange) && (
+                <p className="reflection-excerpt">
+                  “
+                  {(
+                    test.reflection.noticed || test.reflection.nextChange
+                  ).slice(0, 140)}
+                  ”
+                </p>
+              )}
+              <button
+                className="text-button inspect-attempt"
+                aria-label={`Inspect attempt ${test.attempt}`}
+                onClick={() => setSelectedId(test.id)}
+              >
+                Inspect attempt
+              </button>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="history-empty">No tests yet</p>
+        <p className="history-empty">Your experiments will appear here.</p>
+      )}
+      {selected && (
+        <Modal
+          title={`Attempt ${selected.attempt} · ${attemptTitle(selected)}`}
+          onClose={() => setSelectedId(null)}
+        >
+          <p>
+            {selected.distanceM.toFixed(1)} m · {selected.duration.toFixed(1)}s
+            · {selected.section} · Cargo {selected.cargo}
+          </p>
+          <AttemptReview
+            test={selected}
+            previous={attempts[selectedIndex - 1]}
+            showBuild
+          />
+        </Modal>
       )}
     </section>
   );

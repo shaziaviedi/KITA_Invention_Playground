@@ -93,3 +93,30 @@ it("rejects dangling or incompatible serialized socket links", () => {
     }),
   ).toBe(false);
 });
+
+it("imports the existing single-project save without rewriting its data", async () => {
+  const { LIBRARY_KEY, loadProjectLibrary } = await import("./storage");
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+  expect(loadProjectLibrary().library.projects).toEqual([project]);
+  expect(saveProject({ ...project, name: "A new name" })).toBe(true);
+  expect(localStorage.getItem(STORAGE_KEY)).toBe(JSON.stringify(project));
+  expect(localStorage.getItem(LIBRARY_KEY)).toBeTruthy();
+});
+it("keeps every invention and refuses to replace an unreadable library", async () => {
+  const { LIBRARY_KEY, loadProjectLibrary, saveProjects } =
+    await import("./storage");
+  expect(saveProject(project)).toBe(true);
+  const next = {
+    ...project,
+    id: "next",
+    name: "Another idea",
+    parts: [],
+    connections: [],
+  };
+  expect(saveProjects([next], next.id)).toBe(true);
+  expect(loadProject().project).toEqual(next);
+  expect(loadProjectLibrary().library.projects).toEqual([project, next]);
+  localStorage.setItem(LIBRARY_KEY, "{broken");
+  expect(saveProject(project)).toBe(false);
+  expect(localStorage.getItem(LIBRARY_KEY)).toBe("{broken");
+});

@@ -30,6 +30,16 @@ export interface SimulationSnapshot {
   movement: string;
   result: SimulationResult | null;
 }
+export interface TestEvidence {
+  maxTiltRadians: number;
+  rocksTouched: number;
+  hasConnectedPropulsion: boolean;
+  poweredSeconds: number;
+}
+export interface Reflection {
+  noticed: string;
+  nextChange: string;
+}
 export interface TestRecord extends SimulationResult {
   id: string;
   projectId: string;
@@ -41,6 +51,8 @@ export interface TestRecord extends SimulationResult {
   section: string;
   cargo: CargoStatus;
   build: BuildProperties;
+  evidence?: TestEvidence;
+  reflection?: Reflection;
 }
 export interface TestRequest {
   id: string;

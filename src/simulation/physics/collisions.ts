@@ -6,20 +6,23 @@ import { COURSE } from "../course";
 import { courseColliders } from "../courseGeometry";
 import { localPosition, orientation, vector, partShapes } from "./assembly";
 export function addCourseColliders(world: World) {
+  const ids = new Map<number, string>();
   for (const collider of courseColliders(COURSE)) {
     const size = vector(collider.size).multiplyScalar(METERS_PER_UNIT / 2);
     const position = vector(collider.position).multiplyScalar(METERS_PER_UNIT);
     const rotation = new Quaternion().setFromEuler(
       new Euler(...collider.rotation),
     );
-    world.createCollider(
+    const shape = world.createCollider(
       RAPIER.ColliderDesc.cuboid(size.x, size.y, size.z)
         .setTranslation(position.x, position.y, position.z)
         .setRotation(rotation)
         .setFriction(0.6)
         .setRestitution(0.05),
     );
+    ids.set(shape.handle, collider.id);
   }
+  return ids;
 }
 export function addPartColliders(
   world: World,

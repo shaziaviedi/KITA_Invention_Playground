@@ -53,3 +53,33 @@ describe("test history", () => {
     expect(loadTestHistory()).toEqual([]);
   });
 });
+
+it("keeps measured evidence and optional reflections while loading older records unchanged", () => {
+  const extended: TestRecord = {
+    ...record,
+    evidence: {
+      maxTiltRadians: 1.3,
+      rocksTouched: 1,
+      hasConnectedPropulsion: true,
+      poweredSeconds: 5,
+    },
+    reflection: {
+      noticed: "It tipped.",
+      nextChange: "Try another weight position.",
+    },
+  };
+  expect(saveTestHistory([record, extended])).toBe(true);
+  expect(loadTestHistory()).toEqual([record, extended]);
+  expect(
+    isTestRecord({
+      ...extended,
+      evidence: { ...extended.evidence, maxTiltRadians: NaN },
+    }),
+  ).toBe(false);
+  expect(
+    isTestRecord({
+      ...extended,
+      reflection: { ...extended.reflection, noticed: "x".repeat(361) },
+    }),
+  ).toBe(false);
+});

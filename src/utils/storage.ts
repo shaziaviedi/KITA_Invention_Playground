@@ -100,28 +100,95 @@ function migrateProject(value: unknown): unknown {
     ),
   };
 }
-export function loadProject(): { project?: Project; warning?: string } {
+export const LIBRARY_KEY = "kita-inventions-v1";
+export interface ProjectLibrary {
+  schemaVersion: 1;
+  activeId: string | null;
+  projects: Project[];
+}
+interface LibraryRead {
+  library: ProjectLibrary;
+  warning?: string;
+  blocked?: boolean;
+}
+const emptyLibrary = (): ProjectLibrary => ({
+  schemaVersion: 1,
+  activeId: null,
+  projects: [],
+});
+export function loadProjectLibrary(): LibraryRead {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const project = migrateProject(JSON.parse(raw));
-    if (isProject(project)) return { project };
+    const raw = localStorage.getItem(LIBRARY_KEY);
+    if (raw) {
+      const value: unknown = JSON.parse(raw);
+      if (
+        !isObject(value) ||
+        value.schemaVersion !== 1 ||
+        !Array.isArray(value.projects) ||
+        !value.projects.every(isProject) ||
+        new Set(value.projects.map((p) => p.id)).size !==
+          value.projects.length ||
+        !(
+          value.activeId === null ||
+          value.projects.some((p) => p.id === value.activeId)
+        )
+      )
+        throw new Error("Invalid library");
+      return { library: value as unknown as ProjectLibrary };
+    }
+    const legacy = localStorage.getItem(STORAGE_KEY);
+    if (!legacy) return { library: emptyLibrary() };
+    const project = migrateProject(JSON.parse(legacy));
+    if (isProject(project))
+      return {
+        library: {
+          schemaVersion: 1,
+          activeId: project.id,
+          projects: [project],
+        },
+      };
     return {
+      library: emptyLibrary(),
       warning:
-        "Your saved project could not be opened. A fresh workspace is ready.",
+        "Your saved invention could not be opened. Its original data has been kept.",
     };
   } catch {
     return {
+      library: emptyLibrary(),
+      blocked: true,
       warning:
-        "Browser storage is unavailable or unreadable. Changes may only last for this visit.",
+        "Saved inventions could not be read. Storage has not been replaced. Keep this tab open to retain your work.",
     };
   }
 }
-export function saveProject(project: Project): boolean {
+export function loadProject(): { project?: Project; warning?: string } {
+  const { library, warning } = loadProjectLibrary();
+  const project = library.projects.find((p) => p.id === library.activeId);
+  return { ...(project ? { project } : {}), ...(warning ? { warning } : {}) };
+}
+export function saveProjects(projects: Project[], activeId: string): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+    const { library, blocked } = loadProjectLibrary();
+    if (blocked || !projects.every(isProject)) return false;
+    const merged = new Map(
+      library.projects.map((project) => [project.id, project]),
+    );
+    projects.forEach((project) => merged.set(project.id, project));
+    if (!merged.has(activeId)) return false;
+    // One write commits the active draft and any backup together; the legacy key stays untouched.
+    localStorage.setItem(
+      LIBRARY_KEY,
+      JSON.stringify({
+        schemaVersion: 1,
+        activeId,
+        projects: [...merged.values()],
+      }),
+    );
     return true;
   } catch {
     return false;
   }
+}
+export function saveProject(project: Project): boolean {
+  return saveProjects([project], project.id);
 }

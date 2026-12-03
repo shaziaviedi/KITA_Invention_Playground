@@ -1,3 +1,4 @@
+import { Onboarding } from "../components/ui/Onboarding";
 import { useState } from "react";
 import {
   Move,
@@ -24,6 +25,7 @@ export function BuildPage() {
   const store = useProjectStore();
   const [resetKey, setResetKey] = useState(0);
   const [clearOpen, setClearOpen] = useState(false);
+  const [introOpen, setIntroOpen] = useState(false);
   useEditorKeyboard();
   return (
     <div className="workspace-page">
@@ -43,11 +45,6 @@ export function BuildPage() {
           </button>
         </span>
       </div>
-      {store.storageWarning && (
-        <div className="storage-warning" role="alert">
-          {store.storageWarning}
-        </div>
-      )}
       <main className="build-layout" id="main-content">
         <PartsLibrary />
         <section className="build-workspace" aria-label="Invention workspace">
@@ -96,6 +93,12 @@ export function BuildPage() {
               <div className="workspace-empty">
                 <h2>What will you make?</h2>
                 <p>Choose a piece from the library</p>
+                <button
+                  className="text-button"
+                  onClick={() => setIntroOpen(true)}
+                >
+                  Show me around
+                </button>
               </div>
             )}
             <div className="axis-key" aria-hidden="true">
@@ -124,21 +127,24 @@ export function BuildPage() {
                 disabled={!store.project.parts.length}
                 onClick={() => setClearOpen(true)}
               >
-                Clear
+                Reset
               </button>
             </span>
           </div>
         </section>
         <TestPanel />
       </main>
+      {introOpen && <Onboarding onClose={() => setIntroOpen(false)} />}
       {clearOpen && (
         <Modal
-          title="Make room for a fresh idea?"
+          title="Reset this invention?"
           onClose={() => setClearOpen(false)}
         >
           <p>
-            This removes all pieces and connections. Undo can bring them back.
+            A copy will be kept in your saved inventions. Undo can also bring
+            the pieces back.
           </p>
+          {store.projectWarning && <p role="alert">{store.projectWarning}</p>}
           <div className="modal-actions">
             <button
               className="button button-outline"
@@ -149,11 +155,10 @@ export function BuildPage() {
             <button
               className="button button-primary"
               onClick={() => {
-                store.clear();
-                setClearOpen(false);
+                if (store.clear()) setClearOpen(false);
               }}
             >
-              Clear workspace
+              Reset workspace
             </button>
           </div>
         </Modal>

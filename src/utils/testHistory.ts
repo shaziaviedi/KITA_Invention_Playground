@@ -2,11 +2,35 @@ import type { TestRecord } from "../simulation/types";
 const KEY = "kita-test-history-v1";
 const finite = (v: unknown): v is number =>
   typeof v === "number" && Number.isFinite(v) && v >= 0;
+function isReflection(value: unknown) {
+  if (!value || typeof value !== "object") return false;
+  const reflection = value as Record<string, unknown>;
+  return (
+    typeof reflection.noticed === "string" &&
+    reflection.noticed.length <= 360 &&
+    typeof reflection.nextChange === "string" &&
+    reflection.nextChange.length <= 360
+  );
+}
+function isEvidence(value: unknown) {
+  if (!value || typeof value !== "object") return false;
+  const evidence = value as Record<string, unknown>;
+  return (
+    finite(evidence.maxTiltRadians) &&
+    evidence.maxTiltRadians <= Math.PI &&
+    finite(evidence.rocksTouched) &&
+    Number.isInteger(evidence.rocksTouched) &&
+    typeof evidence.hasConnectedPropulsion === "boolean" &&
+    finite(evidence.poweredSeconds)
+  );
+}
 export function isTestRecord(value: unknown): value is TestRecord {
   if (!value || typeof value !== "object") return false;
   const r = value as Record<string, unknown>;
   const b = r.build as Record<string, unknown> | undefined;
   return (
+    (r.reflection === undefined || isReflection(r.reflection)) &&
+    (r.evidence === undefined || isEvidence(r.evidence)) &&
     typeof r.id === "string" &&
     typeof r.projectId === "string" &&
     Number.isInteger(r.attempt) &&

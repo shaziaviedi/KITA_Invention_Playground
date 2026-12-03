@@ -1,4 +1,4 @@
-import type { TestRecord } from "../simulation/types";
+import type { TestRecord, Reflection } from "../simulation/types";
 import { loadTestHistory, saveTestHistory } from "../utils/testHistory";
 import { create } from "zustand";
 import type {
@@ -12,7 +12,12 @@ import type {
   View,
 } from "./types";
 import { defaultProperties, getPartDefinition } from "../parts/catalog";
-import { loadProject, saveProject } from "../utils/storage";
+import {
+  loadProject,
+  saveProject,
+  loadProjectLibrary,
+  saveProjects,
+} from "../utils/storage";
 import {
   alignToSocket,
   findFreePosition,
@@ -55,6 +60,14 @@ interface ProjectStore {
   past: Assembly[];
   future: Assembly[];
   tests: TestRecord[];
+  inventions: Project[];
+  projectWarning: string | null;
+  historyWarning: string | null;
+  saveInvention: () => boolean;
+  loadInvention: (id: string) => boolean;
+  newInvention: () => boolean;
+  refreshInventions: () => void;
+  reflect: (id: string, reflection: Reflection) => boolean;
   recordTest: (record: TestRecord) => void;
   placementKind: PartKind | null;
   placementTargets: SocketEndpoint[];
@@ -81,7 +94,7 @@ interface ProjectStore {
   removeSelected: () => void;
   undo: () => void;
   redo: () => void;
-  clear: () => void;
+  clear: () => boolean;
 }
 const snapshot = (project: Project): Assembly => ({
   parts: project.parts,
@@ -94,10 +107,56 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     return {
       project,
       saved,
-      storageWarning: saved
+      inventions: saved
+        ? loadProjectLibrary().library.projects
+        : get().inventions,
+      projectWarning: saved
         ? null
-        : "Could not save to this browser. Keep this tab open to retain your work.",
+        : "Could not save this invention. Keep this tab open to retain your work.",
+      storageWarning: saved
+        ? get().historyWarning
+        : "Could not save this invention. Keep this tab open to retain your work.",
     };
+  };
+  const persistTests = (tests: TestRecord[]) => {
+    const saved = saveTestHistory(tests);
+    const historyWarning = saved
+      ? null
+      : "This test log or reflection could not be saved. Keep this tab open to retain it.";
+    set({
+      tests,
+      historyWarning,
+      storageWarning: historyWarning ?? get().projectWarning,
+    });
+    return saved;
+  };
+  const switchProject = (project: Project, message: string) => {
+    set({
+      project,
+      inventions: loadProjectLibrary().library.projects,
+      saved: true,
+      projectWarning: null,
+      storageWarning: get().historyWarning,
+      past: [],
+      future: [],
+      selectedId: null,
+      placementKind: null,
+      placementTargets: [],
+      mode: "translate",
+      view: "build",
+      editorMessage: message,
+    });
+  };
+  const saveError = () => {
+    const message =
+      "Could not save your current invention. It is still open; try again before switching.";
+    set({
+      saved: false,
+      projectWarning: message,
+      storageWarning: message,
+      editorMessage: message,
+    });
+    return false;
   };
   const commit = (assembly: Assembly, message: string) => {
     const state = get();
@@ -185,19 +244,66 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     past: [],
     future: [],
     tests: loadTestHistory(),
+    inventions: loadProjectLibrary().library.projects,
+    projectWarning: loaded.warning ?? null,
+    historyWarning: null,
     recordTest: (record) => {
       if (get().tests.some((t) => t.id === record.id)) return;
-      const tests = [...get().tests, record].slice(-100);
-      const saved = saveTestHistory(tests);
+      persistTests([...get().tests, record].slice(-100));
+    },
+    reflect: (id, reflection) => {
+      if (!get().tests.some((test) => test.id === id)) return false;
+      const clean = {
+        noticed: reflection.noticed.slice(0, 360),
+        nextChange: reflection.nextChange.slice(0, 360),
+      };
+      return persistTests(
+        get().tests.map((test) =>
+          test.id === id ? { ...test, reflection: clean } : test,
+        ),
+      );
+    },
+    saveInvention: () => {
+      const result = persist(get().project);
       set({
-        tests,
-        ...(!saved
-          ? {
-              storageWarning:
-                "This test log could not be saved. Keep this tab open to retain it.",
-            }
+        ...result,
+        editorMessage: result.saved
+          ? "Invention saved in this browser."
+          : (result.storageWarning ?? ""),
+      });
+      return result.saved;
+    },
+    refreshInventions: () => {
+      const { library, warning } = loadProjectLibrary();
+      set({
+        inventions: library.projects,
+        ...(warning
+          ? { projectWarning: warning, storageWarning: warning }
           : {}),
       });
+    },
+    loadInvention: (id) => {
+      if (id === get().project.id) return true;
+      const target = loadProjectLibrary().library.projects.find(
+        (project) => project.id === id,
+      );
+      if (!target) {
+        set({ editorMessage: "That saved invention could not be found." });
+        return false;
+      }
+      if (!saveProjects([get().project], id)) return saveError();
+      switchProject(structuredClone(target), "Invention loaded.");
+      return true;
+    },
+    newInvention: () => {
+      const project = freshProject();
+      if (!saveProjects([get().project, project], project.id))
+        return saveError();
+      switchProject(
+        project,
+        "A fresh workspace. Your previous invention is saved.",
+      );
+      return true;
     },
     placementKind: null,
     placementTargets: [],
@@ -361,12 +467,40 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     undo: () => restore("undo"),
     redo: () => restore("redo"),
     clear: () => {
-      if (!get().project.parts.length) return;
-      commit(
-        { parts: [], connections: [] },
-        "Workspace cleared. Undo can bring your invention back.",
-      );
-      set({ selectedId: null, placementKind: null, placementTargets: [] });
+      const state = get();
+      if (!state.project.parts.length) return false;
+      const updatedAt = new Date().toISOString();
+      const backup = {
+        ...state.project,
+        id: crypto.randomUUID(),
+        name: `${state.project.name.slice(0, 43)} (before reset)`,
+        updatedAt,
+      };
+      const project = {
+        ...state.project,
+        parts: [],
+        connections: [],
+        updatedAt,
+      };
+      if (!saveProjects([backup, project], project.id)) return saveError();
+      set({
+        project,
+        saved: true,
+        projectWarning: null,
+        storageWarning: state.historyWarning,
+        inventions: loadProjectLibrary().library.projects,
+        past: [
+          ...state.past.slice(1 - EDITOR.historyLimit),
+          snapshot(state.project),
+        ],
+        future: [],
+        selectedId: null,
+        placementKind: null,
+        placementTargets: [],
+        editorMessage:
+          "Workspace reset. A copy is saved; Undo can also bring the pieces back.",
+      });
+      return true;
     },
   };
 });

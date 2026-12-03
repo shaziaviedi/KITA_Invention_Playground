@@ -902,3 +902,193 @@ main:focus {
     display: none;
   }
 }
+
+.inventions-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  padding: 9px 5px;
+}
+.inventions-button:hover {
+  color: var(--honeycomb);
+}
+.workspace-empty .text-button {
+  pointer-events: auto;
+  margin-top: 14px;
+}
+.invention-list {
+  padding: 0;
+  margin: 14px 0 0;
+  list-style: none;
+  display: grid;
+  gap: 22px;
+  max-height: 45vh;
+  overflow: auto;
+}
+.invention-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.invention-list strong {
+  overflow-wrap: anywhere;
+}
+.invention-list p,
+.library-feedback {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.library-feedback {
+  min-height: 1.5em;
+}
+.library-actions {
+  margin-top: 24px;
+}
+.invention-list .text-button {
+  flex-shrink: 0;
+}
+.invention-list .text-button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.test-log {
+  max-height: 32rem;
+  overflow: auto;
+  padding: 3px 7px 3px 3px;
+}
+.inspect-attempt {
+  padding: 5px 0;
+  margin-top: 3px;
+}
+.reflection-excerpt {
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.attempt-review {
+  margin-top: 18px;
+}
+.attempt-review > p {
+  margin: 14px 0;
+}
+.attempt-comparison,
+.attempt-build {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.inventor-guide,
+.reflection-editor {
+  margin-top: 22px;
+}
+.inventor-guide summary,
+.reflection-editor summary,
+.intro-shortcuts summary {
+  cursor: pointer;
+  color: var(--honeycomb);
+  width: fit-content;
+}
+.inventor-guide summary:hover,
+.reflection-editor summary:hover,
+.intro-shortcuts summary:hover {
+  color: var(--off-white);
+}
+.guide-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 10px 0;
+}
+.guide-levels button {
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.guide-levels button[aria-pressed="true"] {
+  color: var(--honeycomb);
+  box-shadow: inset 0 -2px var(--honeycomb);
+}
+.reflection-editor label {
+  display: block;
+  margin: 18px 0 7px;
+}
+.reflection-editor textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 84px;
+  max-height: 240px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+.reflection-editor .reflection-save {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin-top: 10px;
+}
+.intro-demo {
+  margin: 18px 0 14px;
+}
+.intro-demo svg {
+  width: 100%;
+  height: 180px;
+  background: var(--background);
+}
+.intro-demo text {
+  fill: var(--ink);
+  font: 16px var(--font-body);
+}
+.intro-demo figcaption {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  margin-top: 6px;
+}
+.demo-piece {
+  transition: transform 180ms ease;
+}
+.intro-try {
+  padding: 10px 0;
+}
+.intro-actions {
+  gap: 12px;
+  margin-top: 24px;
+}
+.intro-shortcuts {
+  margin-top: 24px;
+  font-size: var(--text-sm);
+}
+.intro-shortcuts p {
+  margin-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-piece {
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .header-actions {
+    flex-wrap: wrap;
+  }
+  .inventions-button {
+    font-size: var(--text-sm);
+  }
+  .intro-demo svg {
+    height: 150px;
+  }
+}
+.file-feedback {
+  color: var(--muted);
+  padding: 8px 26px;
+  font-size: var(--text-sm);
+}
+.modal .library-feedback,
+.modal .reflection-save {
+  font-size: var(--text-sm);
+}
