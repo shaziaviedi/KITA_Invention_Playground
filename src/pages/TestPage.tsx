@@ -1,11 +1,17 @@
-import { CornerUpLeft, Flag, Play, Box } from "lucide-react";
+import { useState } from "react";
+import { CornerUpLeft, Flag, Play, Box, RotateCcw } from "lucide-react";
 import { WorkspaceHeader } from "../components/ui/WorkspaceHeader";
 import { CourseScene } from "../components/scene/CourseScene";
+import type { CourseCameraMode } from "../components/scene/course/cameraMath";
 import { useProjectStore } from "../state/useProjectStore";
 
 export function TestPage() {
   const navigate = useProjectStore((s) => s.navigate);
   const count = useProjectStore((s) => s.project.parts.length);
+  const [cameraMode, setCameraMode] = useState<CourseCameraMode>(
+    count ? "follow" : "overview",
+  );
+  const [resetKey, setResetKey] = useState(0);
   return (
     <div className="workspace-page">
       <WorkspaceHeader />
@@ -21,15 +27,43 @@ export function TestPage() {
           </button>
         </div>
         <p className="preview-notice">
-          Course preview only. Your invention stays at the start while testing
-          is being built.
+          Course preview only. Arrows show current direction. Testing isn’t
+          ready yet.
         </p>
+        <div
+          className="course-camera-controls"
+          role="group"
+          aria-label="Course camera"
+        >
+          {(["follow", "orbit", "overview"] as const).map((mode) => (
+            <button
+              key={mode}
+              aria-pressed={cameraMode === mode}
+              onClick={() => setCameraMode(mode)}
+            >
+              {mode === "follow"
+                ? count
+                  ? "Follow invention"
+                  : "Launch view"
+                : mode === "orbit"
+                  ? "Orbit"
+                  : "Whole course"}
+            </button>
+          ))}
+          <button
+            aria-label="Reset course camera"
+            onClick={() => setResetKey((key) => key + 1)}
+          >
+            <RotateCcw size={17} />
+            Reset camera
+          </button>
+        </div>
         <div className="testing-grid">
           <section
             className="test-environment"
             aria-label="3D water obstacle course"
           >
-            <CourseScene />
+            <CourseScene cameraMode={cameraMode} resetKey={resetKey} />
             <div className="course-legend">
               <span>
                 <Box size={15} />
@@ -67,7 +101,9 @@ export function TestPage() {
           </aside>
         </div>
         <p className="course-camera-help">
-          Drag to look around · Right-drag to pan · Scroll to zoom
+          {cameraMode === "follow"
+            ? "Following your invention at the launch area"
+            : "Drag to look around · Right-drag to pan · Scroll to zoom"}
         </p>
       </main>
     </div>

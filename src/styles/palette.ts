@@ -14,6 +14,7 @@ export const palette = {
   "slate-hover": "#26334C",
   line: "#26334C",
   muted: "#AFA6CB",
+  ocean: "#147D86",
   water: "#203864",
   "water-light": "#203864",
   "island-sand": "#F5BE60",
