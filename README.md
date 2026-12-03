@@ -4,10 +4,10 @@ A creative engineering playground for ages 10–14. **Treasure Voyage** invites 
 
 ## Run locally
 
-Requires Node.js 22.12+ (verified with Node 24) and npm.
+Requires Node.js 22.13+ and npm. Use a current Node 22 LTS release for deployment.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -16,6 +16,9 @@ Open the Local URL printed by Vite, normally `http://127.0.0.1:5173`. Vite picks
 ```sh
 npm run build   # TypeScript checks and production bundle
 npm test        # Editor, physics, lifecycle, persistence, course, and camera regressions
+npm run typecheck
+npm run lint
+npm run check   # All four checks, including the production build
 npm run preview
 ```
 
@@ -80,6 +83,7 @@ src/
     evaluation.ts          Success and failure rules, independent of rendering
     types.ts               Inputs, snapshots, build summaries, and result records
   state/                   Project editing and separate simulation-session Zustand stores
+    browserNavigation.ts   Hash links and browser Back/Forward synchronization
   styles/
     palette.ts             One color source shared by CSS variables and Three.js
     tokens.css             Semantic dark theme, typography, spacing, borders, breakpoints
@@ -94,7 +98,7 @@ Tests sit beside the editor, store, storage, course geometry, and camera code. N
 
 ## Interface design
 
-The interface uses solid dark surfaces, the KITA palette, and contemporary sans-serif type. Spacing and alignment group related controls; selected states and field focus use Honeycomb. Headings use sentence case and normal letter spacing. The homepage, builder, course preview, library, and dialogs avoid decorative pills, eyebrows, gradients, textures, excessive borders, and repeated copy.
+The interface uses solid dark surfaces, the KITA palette, and contemporary sans-serif type. The uppercase KITA wordmark pairs with an original yellow SVG mark built from modular corners around a diamond. The same mark serves as the favicon. Spacing and alignment group related controls; selected states and field focus use Honeycomb. Headings use sentence case and normal letter spacing. The homepage, builder, course preview, library, and dialogs avoid decorative pills, eyebrows, gradients, textures, excessive borders, and repeated copy.
 
 The center workspace remains dominant. Numeric editing, socket/component menus, and property inspection remain available without crowding the scene. Part properties expand on demand. The right panel places Start test first, then the course overview and a chronological log of real attempts. Each entry shows distance, duration, and a main observation; Inspect attempt opens its details, a comparison with the previous attempt, optional guidance, and a reflection.
 
@@ -107,6 +111,8 @@ The level stores positions, dimensions, conservative box colliders, a launch are
 Inventions appear at their actual size, centered over the launch area with their lowest point just above water. Saved transforms and connections are unchanged. Follow invention tracks the invention's world anchor; Orbit allows inspection around the launch area; Whole course fits the environment to the viewport. Reset camera restores the selected mode. Nothing moves the invention during preview.
 
 Reusable scene components share geometries and materials. Current arrows use instancing. Idle, paused, and completed course canvases render on demand; the builder overview omits small scenery, uses simpler geometry, disables shadows, and limits pixel density. The running test renders continuously, with scenery, shadows, and capped pixel density. The overview preserves the same island, dock, obstacle, and current coordinates.
+
+Modular parts also share geometry and materials within each canvas. Their owner disposes resources when the canvas unmounts; removing an individual part does not dispose assets still used by other parts. The editor renders on demand. Reduced-motion preferences stop decorative home motion, remove camera interpolation, and disable orbit damping.
 
 ## Testing an invention
 
@@ -143,3 +149,28 @@ Propeller force acts along its rotated local +Z axis at the propeller's actual l
 A valid cargo socket is a rigid restraint. Unlatched treasure remains an independent body and needs a nearby supporting dynamic collider beneath its underside; three downward probes approximate support. A 3.5 cm probe range and one-second unsupported grace allow small contact gaps and short bounces. Treasure more than 5 mm below the surface for 0.2 seconds fails; briefer contacts are tolerated as numerical splash clearance. A wholly submerged main body for two seconds counts as sunk. Remaining against a fixed obstacle below 3 cm/s of horizontal travel while requesting power for 18 seconds counts as stuck; releasing power resets that interval so the learner can try reversing. This is a practical obstruction rule, not a proof that escape is impossible.
 
 The regression suite exercises wider five-float and narrower three-float assemblies, both of which complete the real course through test-only waypoint feedback that supplies ordinary throttle/steering inputs. It also covers unpowered, disconnected, overloaded, tall unbalanced, and excessively wide builds; loose/supported cargo; reverse and rudder response; actual mass properties; repeatability; and equal results across different render-frame batches. These fixtures are never supplied as templates in the learner's workspace. Determinism is verified for the same engine version and fixed input sequence in this runtime; cross-version/platform replay compatibility is not guaranteed.
+
+## Deployment
+
+This is a client-only static application. `npm run build` writes `dist/`; deploy that directory. `npm run preview` serves the built files for local checks and is not a production server. No environment variables or API keys are required. Dependencies and the Rapier runtime are bundled locally rather than fetched from an asset CDN.
+
+Both hosting configurations are included; choose one:
+
+- **Vercel:** import this repository with the Vite framework preset. `vercel.json` sets the build command to `npm run build` and output to `dist`. Select Node 22 in the project settings.
+- **Netlify:** import this repository. `netlify.toml` sets `npm run build`, `dist`, and Node 22.
+
+Views use `#/`, `#/build`, and `#/test`, so direct view links and browser Back/Forward work without server-side route rewrites. Opening the test link previews the course; it never starts or restores a run. Assets use root-relative URLs, so these configurations expect deployment at the domain root. A subdirectory deployment would need Vite base-path and asset URL changes.
+
+Use HTTPS in production. Projects and reflections stay in localStorage on the current browser and origin; they do not transfer automatically from localhost to a deployed site or between devices. Private browsing, storage quotas, clearing site data, and browser eviction can affect persistence. There is no cloud backup or account system. Do not treat browser storage as a permanent archive of submission work.
+
+For platform setup, see the [Vite deployment guide](https://vite.dev/guide/static-deploy.html), [Vercel Vite guide](https://vercel.com/docs/frameworks/frontend/vite), and [Netlify Vite guide](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/). Hosting files prepare deployment; they do not publish the site.
+
+## Compatibility and next steps
+
+The application needs WebGL and a modern browser with localStorage, native dialogs, Pointer Events, and ES modules. Keyboard controls and numeric/socket menus complement canvas interaction. It is not a fully screen-reader-operable 3D editor. Phone layouts are supported, but a laptop or tablet offers more building space. Sustained performance on typical school laptops and a full Safari/Firefox/device matrix still need direct testing; automated physics coverage is not a substitute for that work or for learner research.
+
+Future work could add project export/import, more course shapes, refined curved collision geometry, better touch placement, and evidence from supervised learner trials. No user-testing results are claimed here.
+
+Physical-device integration is a future direction, not implemented functionality. A later adapter could map physical modular parts and explicit connector IDs into the existing typed project graph, with calibrated mass/volume data. Sensor readings or physical trials could then be compared with a saved simulated attempt. Device transport, pairing, classroom safety, consent, and calibration would need their own design and validation; the current site does not connect to hardware.
+
+See [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) for implementation stages, decisions, and remaining limitations.

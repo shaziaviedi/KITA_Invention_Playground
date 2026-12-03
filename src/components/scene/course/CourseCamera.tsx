@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useReducedMotion } from "../../../utils/useReducedMotion";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { OrthographicCamera, Quaternion, Vector3, type Group } from "three";
@@ -26,12 +27,13 @@ export function CourseCamera({
   inventionSize: Vec3;
   mini: boolean;
 }) {
+  const reducedMotion = useReducedMotion();
   const { camera, size, invalidate } = useThree();
   const controls = useRef<OrbitControlsImpl>(null);
   const worldPosition = useRef(new Vector3());
   const worldRotation = useRef(new Quaternion());
   const lookTarget = useRef(new Vector3());
-  function currentFollow() {
+  const currentFollow = useCallback(() => {
     const position = worldPosition.current;
     position.set(...course.launch.position);
     let heading = course.launch.heading;
@@ -44,7 +46,7 @@ export function CourseCamera({
       heading = Math.atan2(forward.x, forward.z);
     }
     return followFrame(position.toArray() as Vec3, inventionSize, heading);
-  }
+  }, [anchor, course.launch, inventionSize]);
   useLayoutEffect(() => {
     const frame =
       mini || mode === "overview"
@@ -75,6 +77,8 @@ export function CourseCamera({
     mini,
     inventionSize,
     anchor,
+    currentFollow,
+    invalidate,
   ]);
 
   useFrame((_, delta) => {
@@ -82,7 +86,7 @@ export function CourseCamera({
     const frame = currentFollow();
     const desired = new Vector3(...frame.position);
     const target = new Vector3(...frame.target);
-    const alpha = 1 - Math.exp(-8 * Math.min(delta, 0.1));
+    const alpha = reducedMotion ? 1 : 1 - Math.exp(-8 * Math.min(delta, 0.1));
     camera.position.lerp(desired, alpha);
     lookTarget.current.lerp(target, alpha);
     camera.lookAt(lookTarget.current);
@@ -101,7 +105,7 @@ export function CourseCamera({
       maxDistance={430}
       minPolarAngle={0.12}
       maxPolarAngle={Math.PI / 2.05}
-      enableDamping
+      enableDamping={!reducedMotion}
     />
   ) : null;
 }

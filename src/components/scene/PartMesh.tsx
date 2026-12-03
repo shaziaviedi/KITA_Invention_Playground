@@ -1,6 +1,11 @@
-import { useEffect, useMemo } from "react";
-import { ExtrudeGeometry, Shape } from "three";
-import { RoundedBox } from "@react-three/drei";
+import {
+  usePartAssets,
+  partBox,
+  partSphere,
+  partCylinder,
+  partRing,
+  partWedge,
+} from "./PartAssets";
 import { getPartDefinition } from "../../parts/catalog";
 import type { PartKind, Vec3 } from "../../state/types";
 import { palette } from "../../styles/palette";
@@ -19,59 +24,46 @@ export function PartMesh({
   invalid?: boolean;
   opacity?: number;
 }) {
+  const assets = usePartAssets();
   const definition = getPartDefinition(kind);
   const [x, y, z] = definition.size;
   const shade = invalid ? palette.danger : (color ?? definition.color);
-  const material = (tint = shade) => (
-    <meshStandardMaterial
-      color={tint}
-      roughness={definition.material.roughness}
-      metalness={definition.material.metalness}
-      transparent={opacity < 1}
-      opacity={opacity}
-      depthWrite={opacity === 1}
-      emissive={
-        invalid ? palette.danger : selected ? palette.honeycomb : palette.black
-      }
-      emissiveIntensity={invalid ? 0.25 : selected ? 0.08 : 0}
-    />
-  );
+  const material = (tint = shade) =>
+    assets.material({
+      color: tint,
+      roughness: definition.material.roughness,
+      metalness: definition.material.metalness,
+      transparent: opacity < 1,
+      opacity,
+      depthWrite: opacity === 1,
+      emissive: invalid
+        ? palette.danger
+        : selected
+          ? palette.honeycomb
+          : palette.black,
+      emissiveIntensity: invalid ? 0.25 : selected ? 0.08 : 0,
+    });
   const box = (
     size: Vec3,
     position: Vec3 = [0, 0, 0],
     tint = shade,
     radius = 0.025,
   ) => (
-    <RoundedBox
-      args={size}
+    <mesh
+      geometry={assets.geometry(`box:${size}:${radius}`, () =>
+        partBox(size, radius),
+      )}
+      material={material(tint)}
       position={position}
-      radius={Math.min(radius, ...size.map((n) => n / 3))}
-      smoothness={3}
       castShadow
       receiveShadow
-    >
-      {material(tint)}
-    </RoundedBox>
+      dispose={null}
+    />
   );
-  const wedge = useMemo(() => {
-    if (kind !== "wedge") return null;
-    const shape = new Shape();
-    shape.moveTo(-x / 2, -y / 2);
-    shape.lineTo(x / 2, -y / 2);
-    shape.lineTo(-x / 2, y / 2);
-    shape.closePath();
-    const geometry = new ExtrudeGeometry(shape, {
-      depth: z,
-      bevelEnabled: false,
-    });
-    geometry.translate(0, 0, -z / 2);
-    return geometry;
-  }, [kind, x, y, z]);
-  useEffect(() => () => wedge?.dispose(), [wedge]);
 
   switch (kind) {
     case "treasure":
-      return <Treasure color={shade} opacity={opacity} />;
+      return <Treasure color={shade} opacity={opacity} selected={selected} />;
     case "cargo-holder":
       return (
         <group>
@@ -137,10 +129,15 @@ export function PartMesh({
             [0, y * 0.06, z / 2],
             palette.honeycomb,
           )}
-          <mesh position={[0, 0, z / 2]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[x * 0.18, x * 0.18, 0.035, 24]} />
-            {material(palette.orchid)}
-          </mesh>
+          <mesh
+            position={[0, 0, z / 2]}
+            rotation={[Math.PI / 2, 0, 0]}
+            geometry={assets.geometry(`cylinder:${x * 0.18}:0.035`, () =>
+              partCylinder(x * 0.18, 0.035),
+            )}
+            material={material(palette.orchid)}
+            dispose={null}
+          />
         </group>
       );
     case "propeller":
@@ -156,14 +153,24 @@ export function PartMesh({
               )}
             </group>
           ))}
-          <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <cylinderGeometry args={[x * 0.15, x * 0.15, z, 24]} />
-            {material(palette["dark-oak"])}
-          </mesh>
-          <mesh position={[0, 0, z * 0.1]} castShadow>
-            <sphereGeometry args={[x * 0.14, 20, 16]} />
-            {material(palette.honeycomb)}
-          </mesh>
+          <mesh
+            rotation={[Math.PI / 2, 0, 0]}
+            castShadow
+            geometry={assets.geometry(`cylinder:${x * 0.15}:${z}`, () =>
+              partCylinder(x * 0.15, z),
+            )}
+            material={material(palette["dark-oak"])}
+            dispose={null}
+          />
+          <mesh
+            position={[0, 0, z * 0.1]}
+            castShadow
+            geometry={assets.geometry(`sphere:${x * 0.14}`, () =>
+              partSphere(x * 0.14),
+            )}
+            material={material(palette.honeycomb)}
+            dispose={null}
+          />
         </group>
       );
     case "rudder":
@@ -189,32 +196,50 @@ export function PartMesh({
       return box(definition.size, [0, 0, 0], shade, 0.05);
     case "sphere":
       return (
-        <mesh castShadow receiveShadow>
-          <sphereGeometry args={[x / 2, 32, 24]} />
-          {material()}
-        </mesh>
+        <mesh
+          geometry={assets.geometry(`sphere:${x / 2}`, () => partSphere(x / 2))}
+          material={material()}
+          castShadow
+          receiveShadow
+          dispose={null}
+        />
       );
     case "cylinder":
       return (
-        <mesh castShadow receiveShadow>
-          <cylinderGeometry args={[x / 2, x / 2, y, 32]} />
-          {material()}
-        </mesh>
+        <mesh
+          geometry={assets.geometry(`cylinder:${x / 2}:${y}`, () =>
+            partCylinder(x / 2, y),
+          )}
+          material={material()}
+          castShadow
+          receiveShadow
+          dispose={null}
+        />
       );
     case "ring":
       return (
-        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
-          <torusGeometry args={[(x - y) / 2, y / 2, 16, 40]} />
-          {material()}
-        </mesh>
+        <mesh
+          rotation={[Math.PI / 2, 0, 0]}
+          geometry={assets.geometry(`ring:${x}:${y}`, () =>
+            partRing((x - y) / 2, y / 2),
+          )}
+          material={material()}
+          castShadow
+          receiveShadow
+          dispose={null}
+        />
       );
     case "wedge":
       return (
-        wedge && (
-          <mesh geometry={wedge} castShadow receiveShadow>
-            {material()}
-          </mesh>
-        )
+        <mesh
+          geometry={assets.geometry(`wedge:${x}:${y}:${z}`, () =>
+            partWedge(definition.size),
+          )}
+          material={material()}
+          castShadow
+          receiveShadow
+          dispose={null}
+        />
       );
   }
 }

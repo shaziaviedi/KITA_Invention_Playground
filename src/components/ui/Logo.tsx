@@ -7,8 +7,15 @@ export function Logo() {
       onClick={() => navigate("home")}
       aria-label="KITA home"
     >
-      <span className="brand-word">
-        kita<span className="brand-dot">.</span>
+      <span className="brand-signature">
+        <img
+          className="brand-mark"
+          src="/kita-mark.svg"
+          alt=""
+          width="44"
+          height="44"
+        />
+        <span className="brand-word">KITA</span>
       </span>
       <span className="brand-tagline">The invention playground</span>
     </button>

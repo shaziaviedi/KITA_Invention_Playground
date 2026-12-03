@@ -1,3 +1,4 @@
+import { connectBrowserNavigation } from "./state/browserNavigation";
 import { useSimulationStore } from "./state/useSimulationStore";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { HomePage } from "./pages/HomePage";
@@ -11,6 +12,7 @@ const TestPage = lazy(() =>
 export default function App() {
   const view = useProjectStore((s) => s.view);
   const previous = useRef(view);
+  useEffect(connectBrowserNavigation, []);
   useEffect(() => {
     const titles = {
       home: "The Invention Playground",
@@ -37,9 +39,9 @@ export default function App() {
       </a>
       <Suspense
         fallback={
-          <div className="page-loading" role="status">
-            Making room for your ideas…
-          </div>
+          <main id="main-content" className="page-loading" role="status">
+            Opening your playground…
+          </main>
         }
       >
         {view === "home" ? (

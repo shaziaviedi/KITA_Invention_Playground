@@ -58,6 +58,10 @@ export class VoyageSimulation {
   private sunkFor = 0;
   private stuckFor = 0;
   private previousCargo: Vector3;
+  private readonly localPoses = new Map<
+    string,
+    { position: Vector3; rotation: Quaternion }
+  >();
   private disposed = false;
   constructor(assembly: Assembly) {
     if (!assembly.parts.some((p) => p.kind === "treasure")) {
@@ -65,6 +69,11 @@ export class VoyageSimulation {
       throw new Error("Add a treasure chest before testing.");
     }
     this.prepared = prepareAssembly(assembly);
+    for (const part of this.prepared.assembly.parts)
+      this.localPoses.set(part.id, {
+        position: localPosition(part, this.prepared.offset),
+        rotation: orientation(part),
+      });
     this.world.timestep = PHYSICS.step;
     this.world.numSolverIterations = PHYSICS.solverIterations;
     this.fixedColliderIds = addCourseColliders(this.world);
@@ -119,11 +128,13 @@ export class VoyageSimulation {
   }
   partPose(group: SimulatedGroup, part: InventionPart) {
     const rotation = new Quaternion().copy(group.body.rotation());
+    const local = this.localPoses.get(part.id)!;
     return {
-      position: localPosition(part, this.prepared.offset)
+      position: local.position
+        .clone()
         .applyQuaternion(rotation)
         .add(new Vector3().copy(group.body.translation())),
-      rotation: rotation.multiply(orientation(part)),
+      rotation: rotation.multiply(local.rotation),
     };
   }
   private cargoPose() {

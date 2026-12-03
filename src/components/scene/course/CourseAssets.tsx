@@ -108,6 +108,7 @@ export function CourseMesh({
       scale={scale}
       castShadow={shadow}
       receiveShadow
+      dispose={null}
     />
   );
 }

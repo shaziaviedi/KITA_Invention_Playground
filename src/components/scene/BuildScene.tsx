@@ -89,6 +89,7 @@ export function BuildScene() {
     <SceneCanvas
       label="Interactive 3D construction workspace. Click to place; select a piece to move or rotate it. Colored dots mark attachment sockets."
       zoom={46}
+      renderMode="demand"
       position={[10, 9, 11]}
       onMiss={() => {
         if (!useProjectStore.getState().placementKind) select(null);

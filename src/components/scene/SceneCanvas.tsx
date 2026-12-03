@@ -1,3 +1,4 @@
+import { PartAssets } from "./PartAssets";
 import { Component, Suspense, type ReactNode } from "react";
 import { palette } from "../../styles/palette";
 import { Canvas } from "@react-three/fiber";
@@ -110,7 +111,9 @@ export function SceneCanvas({
           shadow-camera-far={sceneRadius * 6}
           shadow-bias={-0.001}
         />
-        <Suspense fallback={null}>{children}</Suspense>
+        <Suspense fallback={null}>
+          <PartAssets>{children}</PartAssets>
+        </Suspense>
       </Canvas>
     </SceneBoundary>
   );

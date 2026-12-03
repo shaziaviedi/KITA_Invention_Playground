@@ -37,6 +37,7 @@ export function CurrentRegion({
           current.arrows.length,
         ]}
         frustumCulled={false}
+        dispose={null}
       />
       {!mini &&
         [-1, 1].flatMap((x) =>

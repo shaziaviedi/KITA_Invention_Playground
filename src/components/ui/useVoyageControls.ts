@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSimulationStore } from "../../state/useSimulationStore";
 type Direction = "forward" | "reverse" | "left" | "right";
 const keys: Record<string, Direction> = {
@@ -19,7 +19,7 @@ export function useVoyageControls(active: boolean) {
     left: false,
     right: false,
   });
-  const publish = () => {
+  const publish = useCallback(() => {
     const on = (direction: Direction) =>
       [...held.current].some((key) => key.endsWith(`:${direction}`));
     const state = {
@@ -33,7 +33,7 @@ export function useVoyageControls(active: boolean) {
       throttle: Number(state.forward) - Number(state.reverse),
       steer: Number(state.right) - Number(state.left),
     });
-  };
+  }, []);
   useEffect(() => {
     const release = () => {
       held.current.clear();
@@ -87,7 +87,7 @@ export function useVoyageControls(active: boolean) {
       window.removeEventListener("blur", pause);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [active]);
+  }, [active, publish]);
   const press = (direction: Direction, value: boolean) => {
     if (!active) return;
     if (value) held.current.add(`button:${direction}`);
