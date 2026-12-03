@@ -52,12 +52,4 @@ export interface Project extends Assembly {
   challengeId: "treasure-voyage";
   updatedAt: string;
 }
-// The course preview never creates test records.
-export interface TestRecord {
-  id: string;
-  projectId: string;
-  startedAt: string;
-  outcome: "completed" | "stopped";
-  notes: string;
-}
 export type View = "home" | "build" | "test";

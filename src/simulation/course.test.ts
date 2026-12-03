@@ -21,7 +21,7 @@ describe("Treasure Voyage level configuration", () => {
         expect(section.fromZ).toBe(COURSE.sections[i].toZ),
       );
     expect(COURSE.units).toEqual({ metersPerUnit: 0.1, up: "y" });
-    expect(COURSE.simulationAvailable).toBe(false);
+    expect(COURSE.simulationAvailable).toBe(true);
     expect(new Set(courseColliders(COURSE).map((c) => c.id)).size).toBe(
       courseColliders(COURSE).length,
     );

@@ -1,35 +1,62 @@
 import { useState } from "react";
-import { CornerUpLeft, Flag, Play, Box, RotateCcw } from "lucide-react";
+import { CornerUpLeft, Play, RotateCcw, Pause } from "lucide-react";
 import { WorkspaceHeader } from "../components/ui/WorkspaceHeader";
 import { CourseScene } from "../components/scene/CourseScene";
 import type { CourseCameraMode } from "../components/scene/course/cameraMath";
 import { useProjectStore } from "../state/useProjectStore";
-
+import { useSimulationStore } from "../state/useSimulationStore";
+import { VoyageControls } from "../components/ui/VoyageControls";
+import { PHYSICS } from "../simulation/constants";
+import { reasonText } from "../simulation/types";
 export function TestPage() {
   const navigate = useProjectStore((s) => s.navigate);
-  const count = useProjectStore((s) => s.project.parts.length);
+  const project = useProjectStore((s) => s.project);
+  const status = useSimulationStore((s) => s.status);
+  const snapshot = useSimulationStore((s) => s.snapshot);
+  const error = useSimulationStore((s) => s.error);
   const [cameraMode, setCameraMode] = useState<CourseCameraMode>(
-    count ? "follow" : "overview",
+    status === "idle" ? "overview" : "follow",
   );
   const [resetKey, setResetKey] = useState(0);
+  const start = () => {
+    setCameraMode("follow");
+    setResetKey((n) => n + 1);
+    void useSimulationStore.getState().start(project);
+  };
+  const returnToBuild = () => {
+    useSimulationStore.getState().stop();
+    navigate("build");
+  };
+  const result = snapshot?.result;
+  const resultTitle =
+    result?.outcome === "success"
+      ? "Treasure delivered!"
+      : result?.outcome === "failure"
+        ? reasonText[result.reason!]
+        : result
+          ? "Test stopped"
+          : "";
+  const hasCargo = project.parts.some((p) => p.kind === "treasure");
   return (
     <div className="workspace-page">
       <WorkspaceHeader />
-      <main id="main-content" className="testing-layout">
+      <main
+        id="main-content"
+        className={`testing-layout${snapshot && !result ? " is-testing" : ""}`}
+      >
         <div className="testing-top">
-          <h1>Explore Treasure Voyage</h1>
-          <button
-            className="button button-outline"
-            onClick={() => navigate("build")}
-          >
+          <h1>Treasure Voyage</h1>
+          <button className="button button-outline" onClick={returnToBuild}>
             <CornerUpLeft size={17} />
             Return to build
           </button>
         </div>
-        <p className="preview-notice">
-          Course preview only. Arrows show current direction. Testing isn’t
-          ready yet.
-        </p>
+        {status === "idle" && (
+          <p className="preview-notice">
+            Bring the treasure to the finish. Try a test with your own
+            invention.
+          </p>
+        )}
         <div
           className="course-camera-controls"
           role="group"
@@ -42,9 +69,7 @@ export function TestPage() {
               onClick={() => setCameraMode(mode)}
             >
               {mode === "follow"
-                ? count
-                  ? "Follow invention"
-                  : "Launch view"
+                ? "Follow invention"
                 : mode === "orbit"
                   ? "Orbit"
                   : "Whole course"}
@@ -52,7 +77,7 @@ export function TestPage() {
           ))}
           <button
             aria-label="Reset course camera"
-            onClick={() => setResetKey((key) => key + 1)}
+            onClick={() => setResetKey((n) => n + 1)}
           >
             <RotateCcw size={17} />
             Reset camera
@@ -64,47 +89,97 @@ export function TestPage() {
             aria-label="3D water obstacle course"
           >
             <CourseScene cameraMode={cameraMode} resetKey={resetKey} />
-            <div className="course-legend">
-              <span>
-                <Box size={15} />
-                Start ·{" "}
-                {count
-                  ? `${count} ${count === 1 ? "piece" : "pieces"}`
-                  : "No invention yet"}
-              </span>
-              <span>
-                <Flag size={15} />
-                Destination
-              </span>
-            </div>
           </section>
-          <aside className="results-panel">
-            <button className="button button-primary" disabled>
-              <Play size={16} />
-              Start test
-            </button>
-            <p className="availability">Simulation isn’t available yet</p>
-            <h2>Test results</h2>
-            <p className="results-empty">No results yet</p>
-            <div className="reflection-prompt">
-              <h3>What could you change?</h3>
-              <p>
-                How might your invention carry the treasure around those rocks?
-              </p>
-            </div>
+          <aside
+            className="results-panel voyage-panel"
+            aria-label="Test controls and status"
+          >
             <button
-              className="button button-outline"
-              onClick={() => navigate("build")}
+              className="button button-primary"
+              disabled={status === "loading" || !hasCargo}
+              onClick={start}
             >
-              Keep building
+              {status === "idle" ? <Play size={16} /> : <RotateCcw size={16} />}
+              {status === "idle" ? "Start test" : "Restart test"}
             </button>
+            {!hasCargo && (
+              <p className="availability">
+                Add a treasure chest in Build first.
+              </p>
+            )}
+            {status === "loading" && <p role="status">Preparing the water…</p>}
+            {error && <p role="alert">{error}</p>}
+            {snapshot && (
+              <>
+                <div className="voyage-status">
+                  <p className="voyage-timer" aria-label="Time remaining">
+                    {Math.max(
+                      0,
+                      Math.ceil(PHYSICS.timeLimit - snapshot.elapsed),
+                    )}
+                    s <span>remaining</span>
+                  </p>
+                  <label htmlFor="voyage-progress">
+                    Course {Math.round(snapshot.progress * 100)}%
+                  </label>
+                  <progress
+                    id="voyage-progress"
+                    value={snapshot.progress}
+                    max={1}
+                  />
+                  <p>{snapshot.section}</p>
+                  <p>Cargo {snapshot.cargo}</p>
+                  <p>{snapshot.movement}</p>
+                </div>
+                <div role="status" aria-live="polite">
+                  {status === "paused" ? (
+                    <p>Paused</p>
+                  ) : (
+                    result && (
+                      <>
+                        <h2>{resultTitle}</h2>
+                        <p>
+                          {snapshot.elapsed.toFixed(1)}s ·{" "}
+                          {Math.round(snapshot.progress * 100)}% of course
+                        </p>
+                        <p>Added to your test log</p>
+                      </>
+                    )
+                  )}
+                </div>
+                {!result && (
+                  <button
+                    className="button button-outline"
+                    onClick={() =>
+                      status === "paused"
+                        ? useSimulationStore.getState().resume()
+                        : useSimulationStore.getState().pause()
+                    }
+                  >
+                    {status === "paused" ? (
+                      <Play size={16} />
+                    ) : (
+                      <Pause size={16} />
+                    )}
+                    {status === "paused" ? "Resume test" : "Pause test"}
+                  </button>
+                )}
+                {!result && <VoyageControls active={status === "running"} />}
+                {!result && (
+                  <p className="control-help">
+                    Hold to drive. With a keyboard, use W A S D or arrow keys.
+                    Activate a focused movement button to keep it pressed.
+                  </p>
+                )}
+              </>
+            )}
           </aside>
         </div>
-        <p className="course-camera-help">
-          {cameraMode === "follow"
-            ? "Following your invention at the launch area"
-            : "Drag to look around · Right-drag to pan · Scroll to zoom"}
-        </p>
+        {cameraMode !== "follow" && (
+          <p className="course-camera-help">
+            Drag to look around · Right-drag to pan · Scroll to zoom
+          </p>
+        )}
       </main>
     </div>
   );

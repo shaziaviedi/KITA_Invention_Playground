@@ -86,7 +86,7 @@ export function CourseCamera({
     camera.position.lerp(desired, alpha);
     lookTarget.current.lerp(target, alpha);
     camera.lookAt(lookTarget.current);
-    // Static previews sleep; a future simulation tick will invalidate when the anchor moves.
+    // Static previews sleep once the camera settles.
     if (
       camera.position.distanceToSquared(desired) > 0.0001 ||
       lookTarget.current.distanceToSquared(target) > 0.0001

@@ -1,3 +1,5 @@
+import type { TestRecord } from "../simulation/types";
+import { loadTestHistory, saveTestHistory } from "../utils/testHistory";
 import { create } from "zustand";
 import type {
   Assembly,
@@ -6,7 +8,6 @@ import type {
   PartProperties,
   Project,
   SocketEndpoint,
-  TestRecord,
   Vec3,
   View,
 } from "./types";
@@ -54,6 +55,7 @@ interface ProjectStore {
   past: Assembly[];
   future: Assembly[];
   tests: TestRecord[];
+  recordTest: (record: TestRecord) => void;
   placementKind: PartKind | null;
   placementTargets: SocketEndpoint[];
   placementRotation: Vec3;
@@ -182,7 +184,21 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     mode: "translate",
     past: [],
     future: [],
-    tests: [],
+    tests: loadTestHistory(),
+    recordTest: (record) => {
+      if (get().tests.some((t) => t.id === record.id)) return;
+      const tests = [...get().tests, record].slice(-100);
+      const saved = saveTestHistory(tests);
+      set({
+        tests,
+        ...(!saved
+          ? {
+              storageWarning:
+                "This test log could not be saved. Keep this tab open to retain it.",
+            }
+          : {}),
+      });
+    },
     placementKind: null,
     placementTargets: [],
     placementRotation: [0, 0, 0],
@@ -298,7 +314,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
             p.id === id ? { ...p, properties: next } : p,
           ),
         },
-        "Component settings saved for future testing.",
+        "Component settings saved.",
       );
     },
     duplicateSelected: () => {

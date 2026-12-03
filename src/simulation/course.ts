@@ -58,7 +58,7 @@ export interface CourseDefinition {
   id: string;
   title: string;
   units: { metersPerUnit: number; up: "y" };
-  simulationAvailable: false;
+  simulationAvailable: true;
   water: BoxRegion & { surfaceY: number };
   bounds: BoxRegion;
   launch: BoxRegion & { heading: number };
@@ -119,12 +119,12 @@ const boundary = (id: string, from: Vec3, to: Vec3): BoundaryDefinition => {
   return { id, from, to, collider: collider(position, size) };
 };
 
-// Y is up; all lengths use the same 10 cm units as the editor. Forces stay inactive.
+// Y is up; all lengths use the same 10 cm units as the editor. The simulation converts lengths to metres.
 export const COURSE: CourseDefinition = {
   id: "treasure-voyage",
   title: "Treasure Voyage",
   units: { metersPerUnit: 0.1, up: "y" },
-  simulationAvailable: false,
+  simulationAvailable: true,
   water: { position: [0, -1.2, 0], size: [100, 2.4, 124], surfaceY: 0 },
   bounds: { position: [0, 4, 0], size: [72, 20, 112] },
   launch: { position: [0, 0.12, -25], size: [26, 28, 26], heading: 0 },

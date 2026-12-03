@@ -15,7 +15,7 @@ Open the Local URL printed by Vite, normally `http://127.0.0.1:5173`. Vite picks
 
 ```sh
 npm run build   # TypeScript checks and production bundle
-npm test        # Editor, persistence, course layout, and camera regressions
+npm test        # Editor, physics, lifecycle, persistence, course, and camera regressions
 npm run preview
 ```
 
@@ -30,7 +30,7 @@ npm run preview
 
 The library includes Buoyant Block, Platform, Beam, Power Module, Propeller, Rudder, Ballast Weight, Cargo Holder, and Treasure Chest. The six original geometric pieces remain under Shapes for existing projects and open-ended experimentation. Each definition contains identity, dimensions, mass, volume, material, buoyancy, sockets, compatibility, and functional parameters. Instances contain their own ID, transform, color, and serializable settings.
 
-The inspector keeps transforms and connections visible; expand Part properties to see mass, volume, dimensions, material, and power/steering settings. Functional settings describe the configuration for future tests; they do not animate a pretend simulation.
+The inspector keeps transforms and connections visible; expand Part properties to see mass, volume, dimensions, material, and power/steering settings. Functional settings are used by the next test. Testing operates on a copy of the build.
 
 ## Connection and placement rules
 
@@ -47,7 +47,7 @@ Y points up. Positions and dimensions use editor units (**1 unit = 10 cm**), rot
 
 ## State and persistence
 
-The shared Zustand project holds parts, connections, settings, name, and project identity. Geometry, links, and properties remain intact across Build and Course Preview views and are automatically saved to localStorage. Storage failures are shown rather than reported as successful saves.
+The shared Zustand project holds parts, connections, settings, name, and project identity. Geometry, links, and properties remain intact across Build and Testing views and are automatically saved to localStorage. Storage failures are shown rather than reported as successful saves.
 
 Schema version 2 keeps the original `kita-project-v1` storage key and migrates older saved projects. Existing IDs, colors, positions, and rotations are preserved; original overlaps remain untouched and never become implicit connections. Future edits enforce the new placement rules. Saved graphs are validated for endpoint existence, compatibility, alignment, unique IDs, and socket occupancy before loading.
 
@@ -68,15 +68,21 @@ src/
     config.ts              Editor bounds, snapping, history, and drag configuration
     usePartPlacement.ts    Canvas pointer/drop handling and placement preview
     useEditorKeyboard.ts   Editor shortcuts
-  simulation/course.ts     Typed level layout, colliders, currents, launch/finish regions
-  simulation/courseGeometry.ts  Region queries and full-size invention launch placement
-  state/                   Project/part/socket types and transactional Zustand store
+  simulation/
+    course.ts              Typed level layout, colliders, currents, launch/finish regions
+    courseGeometry.ts      Region queries and full-size invention launch placement
+    constants.ts           Fixed timestep, force coefficients, and evaluation thresholds
+    physics/               Connected bodies, buoyancy/drag, propulsion, steering, collisions
+    engine.ts              Rapier world, fixed-step integration, cargo support queries
+    evaluation.ts          Success and failure rules, independent of rendering
+    types.ts               Inputs, snapshots, build summaries, and result records
+  state/                   Project editing and separate simulation-session Zustand stores
   styles/
     palette.ts             One color source shared by CSS variables and Three.js
     tokens.css             Semantic dark theme, typography, spacing, borders, breakpoints
     global.css             Solid dark UI, home, modals, and course-preview styles
     editor.css             Parts library, construction workspace, and inspector styles
-  utils/                   Validated persistence and migration
+  utils/                   Validated project migration and test-history persistence
   App.tsx                  View navigation, lazy views, page title/focus updates
   main.tsx                 Palette initialization and React entry point
 ```
@@ -87,20 +93,40 @@ Tests sit beside the editor, store, storage, course geometry, and camera code. N
 
 The interface uses solid dark surfaces, the KITA palette, and contemporary sans-serif type. Spacing and alignment group related controls; selected states and field focus use Honeycomb. Headings use sentence case and normal letter spacing. The homepage, builder, course preview, library, and dialogs avoid decorative pills, eyebrows, gradients, textures, excessive borders, and repeated copy.
 
-The center workspace remains dominant. Numeric editing, socket/component menus, and property inspection remain available without crowding the scene. Part properties expand on demand. The right panel places Start test first, then the course overview and a chronological log; it contains no invented runs.
+The center workspace remains dominant. Numeric editing, socket/component menus, and property inspection remain available without crowding the scene. Part properties expand on demand. The right panel places Start test first, then the course overview and a log of real attempts, newest first.
 
 ## Treasure Voyage environment
 
 One shared level configuration drives the builder overview and full course. The continuous route runs along +Z from the starting island through open water, a rocky passage with routes on either side, a sideways current region, and the destination dock. Turquoise water, polygonal beaches, jade palms, coral, buoys, ropes, barrels, flags, and treasure scenery use solid low-poly materials. No particular vehicle shape is required.
 
-The level stores positions, dimensions, conservative box colliders, a launch area, cargo spawn, current direction and speed metadata, and a finish region. All dimensions use the same 10 cm editor units as inventions; Y is up, sea level is Y=0, and rotations are radians. `courseGeometry.ts` exposes collider and point-in-region queries for the next simulation stage. Decorative props do not have collision shapes yet.
+The level stores positions, dimensions, conservative box colliders, a launch area, cargo spawn, current direction and speed metadata, and a finish region. All dimensions use the same 10 cm editor units as inventions; Y is up, sea level is Y=0, and rotations are radians. `courseGeometry.ts` exposes collider and point-in-region queries used by the simulation. Decorative props do not have collision shapes yet.
 
 Inventions appear at their actual size, centered over the launch area with their lowest point just above water. Saved transforms and connections are unchanged. Follow invention tracks the invention's world anchor; Orbit allows inspection around the launch area; Whole course fits the environment to the viewport. Reset camera restores the selected mode. Nothing moves the invention during preview.
 
-Reusable scene components share geometries and materials. Current arrows use instancing. Both course canvases render on demand; the builder overview omits small scenery, uses simpler geometry, disables shadows, and limits pixel density. The full view retains scenery and shadows with capped pixel density. The overview preserves the same island, dock, obstacle, and current coordinates.
+Reusable scene components share geometries and materials. Current arrows use instancing. Idle, paused, and completed course canvases render on demand; the builder overview omits small scenery, uses simpler geometry, disables shadows, and limits pixel density. The running test renders continuously, with scenery, shadows, and capped pixel density. The overview preserves the same island, dock, obstacle, and current coordinates.
 
-## Simulation boundary
+## Testing an invention
 
-**There is no obstacle-course simulation yet.** Start Test is visibly disabled. Current arrows indicate direction only; configured speeds do not apply forces. The finish region can be queried, but no automatic win detection runs. Preview navigation never invents progress, results, or test records.
+Add a treasure chest, then choose **Start test**. The current build is copied into a new physics world at the launch area beside the starting dock. W/Up applies forward thrust; S/Down reverses at reduced power; A/Left and D/Right deflect available rudders. Pointer controls work while held. Keyboard users can also focus and activate movement buttons to latch/release them. Propulsion needs an enabled motor with positive power and an explicit valid drive link to an enabled propeller. Rudders need water flow, so they cannot turn a stationary invention on command.
 
-The editor's collision validation and connection graph are real authoring features, but are not rigid-body joints or running water physics. Buoyancy integration, cargo retention under motion, motor thrust, rudder forces, obstacle collisions, scoring, playback, and real test-history persistence remain future work. A future simulator can consume an immutable project snapshot and catalog metadata without coupling physics to React rendering.
+The test shows simulation time remaining, furthest course progress, cargo status, and connected movement capability. Pause freezes simulation time and clears held controls. Losing focus, hiding the tab, or opening a header dialog pauses the test. Restart logs the previous running attempt as stopped and creates a fresh world. Return to Build preserves the original invention and records an unfinished run as stopped. Merely exploring the course never creates an attempt.
+
+Success requires every treasure chest to enter the finish region dry and supported or secured. Treasure entering water, losing support, sinking, sustained obstruction under power, and the 180-second limit cause real failures. Brief rock contacts do not fail a test. No scripted movement, random outcomes, or automatic navigation is used in the application.
+
+The last 100 attempt records are stored separately under `kita-test-history-v1`. They include project ID, attempt number, outcome/reason, elapsed simulation time, horizontal distance, furthest progress/section, cargo state, total mass, maximum displacement, center of mass, width, separate group count, powered propellers, and rudders. Old project data remains at schema version 2 and retains its existing storage key. Invalid log entries are discarded; write failures show a storage warning. Active runs are transient and are not resumed after a page reload.
+
+## Physics model and limitations
+
+Rapier 0.12.0 handles gravity, six-degree-of-freedom rigid bodies, inertia, contact friction, and continuous collision detection. It is loaded only when a test starts. Physics uses metres, kg, seconds, and newtons; rendering converts positions back to 10 cm editor units. A 1/120-second accumulator makes physics independent of render frequency. Each frame processes at most 0.25 seconds of simulation time; long stalls discard excess time rather than applying one unstable giant step. The timer measures simulated time.
+
+Each valid connected component becomes one non-breaking compound body. Disconnected groups remain separate and may collide or push one another. Per-part mass comes from the catalog and is distributed over that part's collision boxes by volume. This gives both Rapier and the build summary a consistent mass and center of mass. Cargo-holder walls remain separate boxes with a usable cavity. Curved pieces, rocks, shores, and docks use conservative boxes; decorative scenery has no collision shapes. Existing overlapping legacy builds are retained, but separate overlapping bodies may receive separating contact impulses.
+
+Four smooth water columns per component approximate submerged volume. Their vertical forces use fresh-water density (1000 kg/m³) and gravity (9.81 m/s²). Lift acts at distributed points, producing roll and pitch moments about the actual center of mass. Maximum displacement comes from the catalog, including material-only displacement for the open cargo holder. The column model is an approximation of each part's oriented bounding shape, not exact mesh/plane clipping or fluid dynamics. It is least accurate for extreme rotations, hollow shapes, and overlapping legacy parts. There is no artificial upright lock or stability score.
+
+Anisotropic quadratic drag plus mild linear drag acts at the same sample points using local water-relative velocity, including angular velocity. Drag is limited to avoid numerically reversing a sample's velocity within one substep. The current zone supplies its configured horizontal water velocity to submerged samples; it does not teleport or directly translate bodies. Water has a flat, fixed surface and unlimited depth, with no waves, flooding, wakes, or hydrodynamic shielding between adjacent parts.
+
+Propeller force acts along its rotated local +Z axis at the propeller's actual location. Thrust is limited by the catalog's maximum force, motor setting, and available power. Immersion improves efficiency; an exposed propeller acts as an air fan at 18% efficiency. Reverse produces 55% of forward thrust. Rudders apply approximate lateral lift from relative forward water speed, submerged area, and commanded deflection plus the saved angle. Their orientation and lever arm determine the resulting torque. Off-center propulsion can turn or tip an invention. No motor fuel, battery depletion, flexible joints, breakage, or blade-level forces are modeled.
+
+A valid cargo socket is a rigid restraint. Unlatched treasure remains an independent body and needs a nearby supporting dynamic collider beneath its underside; three downward probes approximate support. A 3.5 cm probe range and one-second unsupported grace allow small contact gaps and short bounces. Treasure more than 5 mm below the surface for 0.2 seconds fails; briefer contacts are tolerated as numerical splash clearance. A wholly submerged main body for two seconds counts as sunk. Remaining against a fixed obstacle below 3 cm/s of horizontal travel while requesting power for 18 seconds counts as stuck; releasing power resets that interval so the learner can try reversing. This is a practical obstruction rule, not a proof that escape is impossible.
+
+The regression suite exercises wider five-float and narrower three-float assemblies, both of which complete the real course through test-only waypoint feedback that supplies ordinary throttle/steering inputs. It also covers unpowered, disconnected, overloaded, tall unbalanced, and excessively wide builds; loose/supported cargo; reverse and rudder response; actual mass properties; repeatability; and equal results across different render-frame batches. These fixtures are never supplied as templates in the learner's workspace. Determinism is verified for the same engine version and fixed input sequence in this runtime; cross-version/platform replay compatibility is not guaranteed.

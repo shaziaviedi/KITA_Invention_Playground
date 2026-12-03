@@ -1,3 +1,4 @@
+import { useSimulationStore } from "../../state/useSimulationStore";
 import { useState } from "react";
 import {
   Check,
@@ -32,6 +33,7 @@ export function WorkspaceHeader() {
             className="project-name"
             aria-label={`Rename invention: ${store.project.name}`}
             onClick={() => {
+              useSimulationStore.getState().pause();
               setName(store.project.name);
               setRenaming(true);
             }}
@@ -77,7 +79,13 @@ export function WorkspaceHeader() {
               </IconButton>
             </div>
           )}
-          <IconButton label="Building help" onClick={() => setHelp(true)}>
+          <IconButton
+            label="Building help"
+            onClick={() => {
+              useSimulationStore.getState().pause();
+              setHelp(true);
+            }}
+          >
             <HelpCircle size={19} />
           </IconButton>
           <IconButton
@@ -141,7 +149,10 @@ export function WorkspaceHeader() {
               position unit is 10 cm.
             </li>
           </ul>
-          <p>Testing is coming next. The course is a preview for now.</p>
+          <p>
+            Add a treasure chest, then start a test. Use W A S D, arrow keys, or
+            the onscreen controls to drive.
+          </p>
         </Modal>
       )}
     </>

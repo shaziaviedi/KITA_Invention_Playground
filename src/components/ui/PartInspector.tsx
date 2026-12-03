@@ -247,7 +247,7 @@ export function PartInspector() {
               definition.functional.role,
             ) && (
               <p className="settings-note">
-                Saved for future tests. No simulation is running.
+                Settings apply when you start a test.
               </p>
             )}
           </details>
