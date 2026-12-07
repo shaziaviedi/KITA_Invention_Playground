@@ -3,6 +3,7 @@ import { AttemptReview } from "../components/ui/AttemptReview";
 import { useState } from "react";
 import { CornerUpLeft, Play, RotateCcw, Pause } from "lucide-react";
 import { WorkspaceHeader } from "../components/ui/WorkspaceHeader";
+import { CameraHelp } from "../components/ui/CameraHelp";
 import { CourseScene } from "../components/scene/CourseScene";
 import type { CourseCameraMode } from "../components/scene/course/cameraMath";
 import { useProjectStore } from "../state/useProjectStore";
@@ -50,6 +51,18 @@ export function TestPage() {
         : result
           ? "Test stopped"
           : "";
+  const viewTitle =
+    status === "idle"
+      ? "Explore course"
+      : status === "loading"
+        ? "Preparing test"
+        : status === "error"
+          ? "Test unavailable"
+          : result
+            ? "Test results"
+            : status === "paused"
+              ? "Test paused"
+              : "Test in progress";
   const hasCargo = project.parts.some((p) => p.kind === "treasure");
   return (
     <div className="workspace-page">
@@ -61,7 +74,7 @@ export function TestPage() {
         <div className="testing-top">
           <h1 className="voyage-heading">
             <NauticalArt kind="compass" />
-            Treasure Voyage
+            {viewTitle}
           </h1>
           <button className="button button-outline" onClick={returnToBuild}>
             <CornerUpLeft size={17} />
@@ -70,8 +83,7 @@ export function TestPage() {
         </div>
         {status === "idle" && (
           <p className="preview-notice">
-            Bring the treasure to the finish. Try a test with your own
-            invention.
+            Look around freely. Exploring won’t start a test.
           </p>
         )}
         <div
@@ -92,13 +104,20 @@ export function TestPage() {
                   : "Whole course"}
             </button>
           ))}
-          <button
-            aria-label="Reset course camera"
-            onClick={() => setResetKey((n) => n + 1)}
+          <div
+            className="camera-tools"
+            role="group"
+            aria-label="Course view tools"
           >
-            <RotateCcw size={17} />
-            Reset camera
-          </button>
+            <button
+              aria-label="Reset view"
+              onClick={() => setResetKey((n) => n + 1)}
+            >
+              <RotateCcw size={17} />
+              Reset view
+            </button>
+            <CameraHelp following={cameraMode === "follow"} />
+          </div>
         </div>
         <div className="testing-grid">
           <section
@@ -117,7 +136,13 @@ export function TestPage() {
               onClick={start}
             >
               {status === "idle" ? <Play size={16} /> : <RotateCcw size={16} />}
-              {status === "idle" ? "Start test" : "Restart test"}
+              {status === "loading"
+                ? "Preparing…"
+                : status === "idle"
+                  ? "Start test"
+                  : status === "error"
+                    ? "Try test again"
+                    : "Restart test"}
             </button>
             {!hasCargo && (
               <p className="availability">
@@ -129,12 +154,17 @@ export function TestPage() {
             {snapshot && (
               <>
                 <div className="voyage-status">
-                  <p className="voyage-timer" aria-label="Time remaining">
-                    {Math.max(
-                      0,
-                      Math.ceil(PHYSICS.timeLimit - snapshot.elapsed),
-                    )}
-                    s <span>remaining</span>
+                  <p
+                    className="voyage-timer"
+                    aria-label={result ? "Test duration" : "Time remaining"}
+                  >
+                    {result
+                      ? snapshot.elapsed.toFixed(1)
+                      : Math.max(
+                          0,
+                          Math.ceil(PHYSICS.timeLimit - snapshot.elapsed),
+                        )}
+                    s <span>{result ? "tested" : "remaining"}</span>
                   </p>
                   <label htmlFor="voyage-progress">
                     Course {Math.round(snapshot.progress * 100)}%
@@ -200,11 +230,6 @@ export function TestPage() {
             )}
           </aside>
         </div>
-        {cameraMode !== "follow" && (
-          <p className="course-camera-help">
-            Drag to look around · Right-drag to pan · Scroll to zoom
-          </p>
-        )}
       </main>
     </div>
   );

@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --background: var(--night, #111827);
@@ -5,7 +13,7 @@
   --surface-raised: var(--slate, #26334c);
   --ink: var(--off-white);
   --font-body: "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-display: var(--font-body);
+  --font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;

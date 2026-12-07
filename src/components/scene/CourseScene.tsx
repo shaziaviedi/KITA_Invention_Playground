@@ -7,6 +7,7 @@ import { COURSE } from "../../simulation/course";
 import { launchPlacement } from "../../simulation/courseGeometry";
 import { useProjectStore } from "../../state/useProjectStore";
 import { palette } from "../../styles/palette";
+import { CourseAtmosphere } from "./course/CourseAtmosphere";
 import { CourseWorld } from "./course/CourseWorld";
 import { CourseCamera } from "./course/CourseCamera";
 import { CourseInvention } from "./course/CourseInvention";
@@ -43,7 +44,7 @@ export function CourseScene({
         attach="background"
         args={[mini ? palette.navy : palette["ocean-sky"]]}
       />
-      {!mini && <fog attach="fog" args={[palette["ocean-sky"], 180, 1400]} />}
+      {!mini && <CourseAtmosphere />}
       <CourseWorld
         course={COURSE}
         engine={engine}

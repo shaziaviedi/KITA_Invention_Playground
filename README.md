@@ -66,9 +66,10 @@ Selection, pending placement, camera state, view, and up to 30 undo snapshots ar
 src/
   pages/                   HomePage, BuildPage, TestPage
   components/
+    home/                  Landing-page showcase controls, loading/error states, section reveals
     ui/                    Library, inspector, guide, reflections, onboarding, controls/dialogs
     scene/                 R3F scenes, editable parts, socket markers, visual models
-      course/              Reusable world geometry, shared GPU assets, camera controls
+      course/              Reusable world geometry, shared GPU assets, static atmosphere, camera controls
   learning/                Pure observation, comparison, and optional guide rules
   parts/catalog.ts         Shared typed part definitions and physical/functional metadata
   editor/
@@ -91,7 +92,8 @@ src/
   styles/
     palette.ts             One color source shared by CSS variables and Three.js
     tokens.css             Semantic dark theme, typography, spacing, borders, breakpoints
-    global.css             Solid dark UI, home, modals, and course-preview styles
+    global.css             Shared dark UI, modals, and course-preview styles
+    home.css               Compact homepage composition and responsive layout
     editor.css             Parts library, construction workspace, and inspector styles
   utils/                   Validated invention-library migration and test/reflection persistence
   App.tsx                  View navigation, lazy views, page title/focus updates
@@ -102,13 +104,23 @@ Tests sit beside the editor, store, storage, course geometry, and camera code. N
 
 ## Interface design
 
-The interface uses solid dark surfaces, the KITA palette, and contemporary sans-serif type. The uppercase KITA wordmark pairs with an original yellow SVG mark built from modular corners around a diamond. The same mark serves as the favicon. Spacing and alignment group related controls; selected states and field focus use Honeycomb. Headings use sentence case and normal letter spacing. The homepage, builder, course preview, library, and dialogs avoid decorative pills, eyebrows, gradients, textures, excessive borders, and repeated copy.
+The homepage introduces KITA as a publicly supported invention-learning network for ages 11–14. A compact mission-led hero sits beside Treasure Voyage, with working entries into the existing builder. The short Imagine/Build/Test/Improve cycle leads into “Beyond the screen”: plain-text descriptions of shared kits, hubs, local support, and open-source learning. These wider resources do not expose hardware integration, public-sharing controls, or mentorship booking on this website. Homepage styles live in `home.css`; the miniature camera fits its responsive canvas.
 
-The center workspace remains dominant. Numeric editing, socket/component menus, and property inspection remain available without crowding the scene. Part properties expand on demand. The right panel places Start test first, then the course overview and a chronological log of real attempts. Each entry shows distance, duration, and a main observation; Inspect attempt opens its details, a comparison with the previous attempt, optional guidance, and a reflection.
+The landing-page showcase reuses the course islands, docks, rock, pirate flag, treasure, and modular parts rather than maintaining separate island models. Mouse movement gently shifts the view; clicking the chest or using **Turn treasure** rotates it with a short hop. **Another angle** provides a keyboard-accessible perspective change. These are decorative preview interactions, not a simulation or a suggested assembled invention. A brief two-line title entrance and one-time section reveals stay exclusive to the homepage, using the display typeface and local compass art.
+
+The 3D preview is lazy-loaded when it enters the viewport. It uses preview resolution without shadows, shared geometry/material caches, a coarse static ocean, and no physics engine. Animation stops offscreen and in hidden tabs. Reduced-motion mode renders on demand, removes ambient movement and pointer drift, and applies requested treasure/camera changes instantly. Loading and WebGL/import failures keep the real builder actions available; unavailable preview controls are disabled.
+
+The interface uses solid dark surfaces and the KITA palette. Bricolage Grotesque Bold gives major headings and the wordmark a distinctive, readable shape; body copy, controls, and inspector labels keep the established system sans-serif stack. A single 47 KB WOFF2 is served locally with `font-display: swap`, with its source and OFL license in `public/fonts/`. Headings have no negative letter spacing. The uppercase KITA wordmark pairs with an original yellow SVG mark built from modular corners around a diamond. The same mark serves as the favicon. Spacing and alignment group related controls; selected states and field focus use Honeycomb. Headings use sentence case and normal letter spacing. The homepage, builder, course preview, library, and dialogs avoid decorative pills, eyebrows, gradients, textures, excessive borders, and repeated copy.
+
+The Working View has one building workspace rather than redundant Build/Explore tabs. **Explore the course** opens an idle view with a clear return action and does not start physics or create an attempt. **Start test** launches the current invention. The course heading distinguishes exploration, preparation, running, paused, and results states. Question-mark camera help beside Reset view replaces persistent camera instructions; it dismisses with Escape, an outside click, its close button, or keyboard focus leaving the popover. Follow-mode help describes the locked follow camera instead of claiming free rotation is available.
+
+The center workspace remains dominant, with spaced side panels and a contrasting slate canvas, jade grid cells, and violet major lines. Numeric editing, socket/component menus, and property inspection remain available without crowding the scene. Part properties expand on demand. The right panel places Start test first, then the course overview and a chronological log of real attempts. Each entry shows distance, duration, and a main observation; Inspect attempt opens its details, a comparison with the previous attempt, optional guidance, and a reflection.
 
 ## Treasure Voyage environment
 
-One shared level configuration drives the builder overview and full course. The continuous route runs along +Z from the starting island through open water, a rocky passage with routes on either side, a sideways current region, and the destination dock. An expansive turquoise ocean, irregular tapered beaches, jade palms, coral, buoys, barrels, pirate flags, and treasure scenery establish the adventure. The rectangular perimeter ropes and invisible boundary walls have been removed; islands, docks, rocks, current forces, and the finish remain. Distant rocks are decorative scenery outside the route and have no physics colliders. No particular vehicle shape is required.
+One shared level configuration drives the builder overview and full course. The continuous route runs along +Z from the starting island through open water, a rocky passage with routes on either side, a sideways current region, and the destination dock. A lightweight camera-centered sky dome blends maritime blue into a pale horizon, with a small sun highlight matching the daylight direction. Six static cloud banks share a single instanced mesh. The atmosphere uses two additional draw calls, no textures or postprocessing, and does not request continuous rendering. Distance fog shares the horizon color with the water’s existing sky-reflection uniform. The compact course preview omits sky geometry and clouds. The sky and cloud meshes use normal Three.js disposal on unmount.
+
+An expansive turquoise ocean, irregular tapered beaches, jade palms, coral, buoys, barrels, pirate flags, and treasure scenery establish the adventure. The rectangular perimeter ropes and invisible boundary walls have been removed; islands, docks, rocks, current forces, and the finish remain. Distant rocks are decorative scenery outside the route and have no physics colliders. No particular vehicle shape is required.
 
 The level stores positions, dimensions, conservative box colliders, a launch area, cargo spawn, current direction and speed metadata, and a finish region. All dimensions use the same 10 cm editor units as inventions; Y is up, mean sea level is Y=0, and rotations are radians. `courseGeometry.ts` exposes collider and point-in-region queries used by the simulation. Decorative props do not have collision shapes yet.
 

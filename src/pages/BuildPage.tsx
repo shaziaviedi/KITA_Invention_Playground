@@ -1,19 +1,10 @@
 import { Onboarding } from "../components/ui/Onboarding";
 import { useState } from "react";
-import {
-  Move,
-  Magnet,
-  RotateCw,
-  Trash2,
-  Maximize,
-  Box,
-  MousePointer2,
-  Compass,
-  Copy,
-} from "lucide-react";
+import { Move, Magnet, RotateCw, Trash2, Maximize, Copy } from "lucide-react";
 import { WorkspaceHeader } from "../components/ui/WorkspaceHeader";
 import { PartsLibrary } from "../components/ui/PartsLibrary";
 import { TestPanel } from "../components/ui/TestPanel";
+import { CameraHelp } from "../components/ui/CameraHelp";
 import { IconButton } from "../components/ui/IconButton";
 import { Modal } from "../components/ui/Modal";
 import { PlacementBar } from "../components/ui/PlacementBar";
@@ -31,21 +22,6 @@ export function BuildPage() {
   return (
     <div className="workspace-page">
       <WorkspaceHeader />
-      <div className="workspace-subnav">
-        <span>
-          <span className="workspace-step active">
-            <Box size={15} />
-            Build
-          </span>
-          <button
-            className="workspace-step"
-            onClick={() => store.navigate("test")}
-          >
-            <Compass size={15} />
-            Explore
-          </button>
-        </span>
-      </div>
       <main className="build-layout" id="main-content">
         <PartsLibrary />
         <section className="build-workspace" aria-label="Invention workspace">
@@ -89,12 +65,19 @@ export function BuildPage() {
                 <Trash2 size={17} />
               </IconButton>
             </div>
-            <IconButton
-              label="Reset camera view"
-              onClick={() => setResetKey((n) => n + 1)}
+            <div
+              className="camera-tools"
+              role="group"
+              aria-label="Workspace camera"
             >
-              <Maximize size={17} />
-            </IconButton>
+              <IconButton
+                label="Reset view"
+                onClick={() => setResetKey((n) => n + 1)}
+              >
+                <Maximize size={17} />
+              </IconButton>
+              <CameraHelp />
+            </div>
           </div>
           <PlacementBar />
           <div className="build-canvas">
@@ -126,10 +109,6 @@ export function BuildPage() {
           </div>
           <PartInspector />
           <div className="workspace-status">
-            <span>
-              <MousePointer2 size={14} />
-              Drag to look around · Right-drag to pan · Scroll to zoom
-            </span>
             <span>
               {store.project.parts.length} / 100 pieces
               <button

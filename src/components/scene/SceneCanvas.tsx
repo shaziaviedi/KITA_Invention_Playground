@@ -4,7 +4,7 @@ import { palette } from "../../styles/palette";
 import { Canvas } from "@react-three/fiber";
 import { OrthographicCamera, PerspectiveCamera } from "@react-three/drei";
 class SceneBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; fallback?: ReactNode },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -12,17 +12,17 @@ class SceneBoundary extends Component<
     return { failed: true };
   }
   render() {
-    return this.state.failed ? (
-      <div className="scene-fallback">
-        <strong>The 3D workspace couldn’t load.</strong>
-        <p>
-          Try a browser with WebGL enabled. Your project data is preserved. You
-          can still use the parts library and editing controls.
-        </p>
-      </div>
-    ) : (
-      this.props.children
-    );
+    return this.state.failed
+      ? (this.props.fallback ?? (
+          <div className="scene-fallback">
+            <strong>The 3D workspace couldn’t load.</strong>
+            <p>
+              Try a browser with WebGL enabled. Your project data is preserved.
+              You can still use the parts library and editing controls.
+            </p>
+          </div>
+        ))
+      : this.props.children;
   }
 }
 export function SceneCanvas({
@@ -38,11 +38,13 @@ export function SceneCanvas({
   renderMode = "always",
   sceneRadius = 18,
   lighting = "studio",
+  fallback,
 }: {
   children: ReactNode;
   zoom?: number;
   position?: [number, number, number];
   label: string;
+  fallback?: ReactNode;
   onMiss?: () => void;
   projection?: "orthographic" | "perspective";
   fov?: number;
@@ -53,7 +55,7 @@ export function SceneCanvas({
   lighting?: "studio" | "daylight";
 }) {
   return (
-    <SceneBoundary>
+    <SceneBoundary fallback={fallback}>
       <Canvas
         shadows={quality === "full"}
         frameloop={renderMode}
@@ -62,10 +64,12 @@ export function SceneCanvas({
         role="img"
         aria-label={label}
         fallback={
-          <div className="scene-fallback">
-            This 3D view needs WebGL. Please enable hardware acceleration in
-            your browser.
-          </div>
+          fallback ?? (
+            <div className="scene-fallback">
+              This 3D view needs WebGL. Please enable hardware acceleration in
+              your browser.
+            </div>
+          )
         }
       >
         {projection === "orthographic" ? (
@@ -87,22 +91,25 @@ export function SceneCanvas({
             onUpdate={(camera) => camera.lookAt(0, 0, 0)}
           />
         )}
-        <ambientLight intensity={lighting === "daylight" ? 0.7 : 1.5} />
+        <ambientLight intensity={lighting === "daylight" ? 0.6 : 1.5} />
         <hemisphereLight
           args={[
-            palette["off-white"],
-            palette.violet,
-            lighting === "daylight" ? 1 : 1.3,
+            lighting === "daylight"
+              ? palette["ocean-sky"]
+              : palette["off-white"],
+            lighting === "daylight" ? palette.jade : palette.violet,
+            lighting === "daylight" ? 0.85 : 1.3,
           ]}
         />
         <directionalLight
           castShadow
           position={
             lighting === "daylight"
-              ? [-sceneRadius * 0.5, sceneRadius * 1.5, -sceneRadius * 0.5]
+              ? [-sceneRadius * 0.65, sceneRadius * 0.95, -sceneRadius * 0.45]
               : [-5, 12, 5]
           }
-          intensity={lighting === "daylight" ? 2 : 3}
+          intensity={lighting === "daylight" ? 1.8 : 3}
+          color={palette["off-white"]}
           shadow-mapSize={sceneRadius > 20 ? [2048, 2048] : [1024, 1024]}
           shadow-camera-left={-sceneRadius}
           shadow-camera-right={sceneRadius}

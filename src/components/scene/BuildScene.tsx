@@ -12,17 +12,17 @@ function BuildContents() {
   const { preview, onPlacementPoint } = usePartPlacement();
   return (
     <>
-      <color attach="background" args={[palette.navy]} />
+      <color attach="background" args={[palette.slate]} />
       <Grid
         position={[0, -0.012, 0]}
         args={[24, 24]}
         cellSize={0.5}
-        cellThickness={0.6}
-        cellColor={palette.slate}
+        cellThickness={0.85}
+        cellColor={palette.jade}
         sectionSize={2}
-        sectionThickness={1}
-        sectionColor={palette.line}
-        fadeDistance={40}
+        sectionThickness={1.25}
+        sectionColor={palette.violet}
+        fadeDistance={75}
         infiniteGrid
       />
       <mesh
