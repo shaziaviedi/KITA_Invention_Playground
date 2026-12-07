@@ -42,7 +42,9 @@ The inspector keeps transforms and connections visible; expand Part properties t
 - **Violet / cargo:** the treasure's underside locks into the holder's inner floor socket.
 - **Green:** an occupied, explicitly recorded socket.
 
-Only attachment positions that pass the same fit rules as actual placement appear as available dots and connection-menu options. One socket supports one link. Endpoints must have the same socket type, occupy the same world position, and have opposite normals. Proximity snapping searches within 0.5 editor units. Contact without matching sockets never implies a connection. Every link is stored with both endpoint IDs; moving/rotating a piece preserves only links that remain aligned. Moving one piece does not move the entire connected structure.
+Only attachment positions that pass the same fit rules as actual placement appear as available dots and connection-menu options. One socket supports one link. Endpoints must have the same socket type, occupy the same world position, and have opposite normals. Functional links pair an output with an input: motor to propeller, or holder to treasure; two outputs cannot connect. Proximity snapping searches within 1.1 editor units (11 cm), chooses the nearest valid free pair with a stable ID-based tie break, and aligns position and orientation. Socket normals and optional up vectors live in local component coordinates; drive sockets align shaft axes and roll after any motor rotation. Contact without matching sockets never implies a connection. Every link is stored with both endpoint IDs; moving or rotating a linked piece moves its connected group around that piece’s pivot, preserving relative transforms and valid links. Use **Detach piece** first to move one component independently. Turn **Snap** off for precise placement near an old socket; explicit socket dots and the attachment menu still work.
+
+A propeller attached to a floor-mounted motor may need more vertical clearance than the motor. That attachment lifts the motor’s connected group just enough to clear the grid, checks the whole change, and saves it as one undoable edit. The ghost preview shows the lifted pieces before placement. Other blocked attachments remain rejected.
 
 Overlap checks use oriented boxes. The cargo holder uses five separate wall/floor boxes, so its cavity remains usable. Curved parts and propellers use conservative bounding boxes; small trim details and bevels are not separate collision shapes. A ring's hole and a propeller's blade gaps are therefore not usable building cavities in this version. The grid is a placement reference, not a gravity simulation: unsupported pieces may be positioned in midair.
 
@@ -71,6 +73,7 @@ src/
   parts/catalog.ts         Shared typed part definitions and physical/functional metadata
   editor/
     assembly.ts            Pure oriented collision, socket alignment, and connection rules
+    connectedTransforms.ts Rigid group editing, external collision checks, and snapping
     config.ts              Editor bounds, snapping, history, and drag configuration
     usePartPlacement.ts    Canvas pointer/drop handling and placement preview
     useEditorKeyboard.ts   Editor shortcuts
@@ -78,6 +81,7 @@ src/
     course.ts              Typed level layout, colliders, currents, launch/finish regions
     courseGeometry.ts      Region queries and full-size invention launch placement
     constants.ts           Fixed timestep, force coefficients, and evaluation thresholds
+    ocean.ts               Shared deterministic wave height, derivatives, and orbital velocity
     physics/               Connected bodies, buoyancy/drag, propulsion, steering, collisions
     engine.ts              Rapier world, fixed-step integration, cargo support queries
     evaluation.ts          Success and failure rules, independent of rendering
@@ -94,7 +98,7 @@ src/
   main.tsx                 Palette initialization and React entry point
 ```
 
-Tests sit beside the editor, store, storage, course geometry, and camera code. No external models, assets, accounts, backend, or API keys are needed. The initial reference images informed the palette and tactile geometric style. On tablets the testing panel moves below the editor; on phones the workspace, library, and testing panel stack vertically. Labels, numeric transforms, socket/component dropdowns, native dialogs, reduced-motion support, and WebGL failure messaging provide alternatives to canvas-only interaction.
+Tests sit beside the editor, store, storage, course geometry, and camera code. No external models, accounts, backend, or API keys are needed. Five small Kenney Cartography Pack PNGs are hosted locally under `public/assets/pirate/`; the publisher identifies this pack as CC0. Sources and voluntary credit are recorded in [SOURCES.md](public/assets/pirate/SOURCES.md), alongside the official license text. The initial reference images informed the palette and tactile geometric style. On tablets the testing panel moves below the editor; on phones the workspace, library, and testing panel stack vertically. Labels, numeric transforms, socket/component dropdowns, native dialogs, reduced-motion support, and WebGL failure messaging provide alternatives to canvas-only interaction.
 
 ## Interface design
 
@@ -104,11 +108,11 @@ The center workspace remains dominant. Numeric editing, socket/component menus, 
 
 ## Treasure Voyage environment
 
-One shared level configuration drives the builder overview and full course. The continuous route runs along +Z from the starting island through open water, a rocky passage with routes on either side, a sideways current region, and the destination dock. Turquoise water, polygonal beaches, jade palms, coral, buoys, ropes, barrels, flags, and treasure scenery use solid low-poly materials. No particular vehicle shape is required.
+One shared level configuration drives the builder overview and full course. The continuous route runs along +Z from the starting island through open water, a rocky passage with routes on either side, a sideways current region, and the destination dock. An expansive turquoise ocean, irregular tapered beaches, jade palms, coral, buoys, barrels, pirate flags, and treasure scenery establish the adventure. The rectangular perimeter ropes and invisible boundary walls have been removed; islands, docks, rocks, current forces, and the finish remain. Distant rocks are decorative scenery outside the route and have no physics colliders. No particular vehicle shape is required.
 
-The level stores positions, dimensions, conservative box colliders, a launch area, cargo spawn, current direction and speed metadata, and a finish region. All dimensions use the same 10 cm editor units as inventions; Y is up, sea level is Y=0, and rotations are radians. `courseGeometry.ts` exposes collider and point-in-region queries used by the simulation. Decorative props do not have collision shapes yet.
+The level stores positions, dimensions, conservative box colliders, a launch area, cargo spawn, current direction and speed metadata, and a finish region. All dimensions use the same 10 cm editor units as inventions; Y is up, mean sea level is Y=0, and rotations are radians. `courseGeometry.ts` exposes collider and point-in-region queries used by the simulation. Decorative props do not have collision shapes yet.
 
-Inventions appear at their actual size, centered over the launch area with their lowest point just above water. Saved transforms and connections are unchanged. Follow invention tracks the invention's world anchor; Orbit allows inspection around the launch area; Whole course fits the environment to the viewport. Reset camera restores the selected mode. Nothing moves the invention during preview.
+Inventions appear at their actual size, centered over the launch area with their lowest point just above water. Saved transforms and connections are unchanged. Follow invention tracks the invention's world anchor; Orbit allows inspection around the launch area; Whole course fits the navigable route to the viewport independently of the far ocean. Reset camera restores the selected mode. Nothing moves the invention during preview.
 
 Reusable scene components share geometries and materials. Current arrows use instancing. Idle, paused, and completed course canvases render on demand; the builder overview omits small scenery, uses simpler geometry, disables shadows, and limits pixel density. The running test renders continuously, with scenery, shadows, and capped pixel density. The overview preserves the same island, dock, obstacle, and current coordinates.
 
@@ -116,7 +120,7 @@ Modular parts also share geometry and materials within each canvas. Their owner 
 
 ## Testing an invention
 
-Add a treasure chest, then choose **Start test**. The current build is copied into a new physics world at the launch area beside the starting dock. W/Up applies forward thrust; S/Down reverses at reduced power; A/Left and D/Right deflect available rudders. Pointer controls work while held. Keyboard users can also focus and activate movement buttons to latch/release them. Propulsion needs an enabled motor with positive power and an explicit valid drive link to an enabled propeller. Rudders need water flow, so they cannot turn a stationary invention on command.
+Add a treasure chest, then choose **Start test**. The current build is copied into a new physics world at the launch area beside the starting dock. W/Up applies forward thrust; S/Down reverses at reduced power; A/Left and D/Right deflect available rudders. Pointer controls work while held. Keyboard users can also focus and activate movement buttons to latch/release them. Propulsion needs an enabled motor with positive power and an explicit valid drive link to an enabled propeller. Rudders need water-relative flow, so they cannot turn an invention on command without it.
 
 The test shows simulation time remaining, furthest course progress, cargo status, and connected movement capability. Pause freezes simulation time and clears held controls. Losing focus, hiding the tab, or opening a header dialog pauses the test. Restart logs the previous running attempt as stopped and creates a fresh world. Return to Build preserves the original invention and records an unfinished run as stopped. Merely exploring the course never creates an attempt.
 
@@ -142,7 +146,13 @@ Each valid connected component becomes one non-breaking compound body. Disconnec
 
 Four smooth water columns per component approximate submerged volume. Their vertical forces use fresh-water density (1000 kg/m³) and gravity (9.81 m/s²). Lift acts at distributed points, producing roll and pitch moments about the actual center of mass. Maximum displacement comes from the catalog, including material-only displacement for the open cargo holder. The column model is an approximation of each part's oriented bounding shape, not exact mesh/plane clipping or fluid dynamics. It is least accurate for extreme rotations, hollow shapes, and overlapping legacy parts. There is no artificial upright lock or stability score.
 
-Anisotropic quadratic drag plus mild linear drag acts at the same sample points using local water-relative velocity, including angular velocity. Drag is limited to avoid numerically reversing a sample's velocity within one substep. The current zone supplies its configured horizontal water velocity to submerged samples; it does not teleport or directly translate bodies. Water has a flat, fixed surface and unlimited depth, with no waves, flooding, wakes, or hydrodynamic shielding between adjacent parts.
+Anisotropic quadratic drag plus mild linear drag acts at the same sample points using local water-relative velocity, including angular velocity. Drag is limited to avoid numerically reversing a sample's velocity within one substep. The current zone supplies its configured horizontal water velocity to submerged samples; it does not teleport or directly translate bodies. Water-relative drag includes both the configured current and wave orbital velocity. The surface has unlimited depth, with no flooding, breaking waves, wakes, or hydrodynamic shielding between adjacent parts.
+
+The ocean uses three deterministic linear deep-water waves, with wavelengths 3.6, 0.95, and 0.55 m and amplitudes 18, 4, and 2 mm. These intentionally calm, small-scale waves suit the 10 cm building units. `ocean.ts` supplies height, analytic normal, and orbital velocity; the shader receives the same coefficients and simulation time. Every buoyancy column samples its local wave height. Lift remains vertical, while differences between columns produce actual roll and pitch. Orbital flow decays below mean sea level and combines with currents for drag and rudder response. Propeller immersion and cargo-corner submersion use the same moving surface. Wave phases restart identically for each attempt; pause freezes both physics and rendering.
+
+The renderer uses one opaque mesh extending 200 m in each horizontal direction, atmospheric fog, analytic lighting, and approximate sky highlights. It uses no reflection render targets, screen-space effects, or water textures. The central ±8 m region has 12.5 cm vertex spacing; a regression samples triangle interpolation against the analytic surface with a 2 mm tolerance along the route. Outer geometry becomes coarser toward the fogged horizon. The full mesh stays below 20,000 vertices; the static course overview stays below 2,000. Both use the same level and wave coefficients. The home scene is an illustration, and unstarted/mini previews freeze waves at time zero rather than pretending to run a test.
+
+This is a calm-water approximation, not a fluid solver. GPU floating-point precision and triangle interpolation approximate the analytic surface; the distant mesh is less accurate. Wave motion does not displace shore colliders, model splash or flooding, or apply water pressure normal to an exact hull. Conservative island collision boxes can extend beyond the tapered visual shoreline. Physics retains the existing 1000 kg/m³ density for component calibration rather than modeling salt-water salinity.
 
 Propeller force acts along its rotated local +Z axis at the propeller's actual location. Thrust is limited by the catalog's maximum force, motor setting, and available power. Immersion improves efficiency; an exposed propeller acts as an air fan at 18% efficiency. Reverse produces 55% of forward thrust. Rudders apply approximate lateral lift from relative forward water speed, submerged area, and commanded deflection plus the saved angle. Their orientation and lever arm determine the resulting torque. Off-center propulsion can turn or tip an invention. No motor fuel, battery depletion, flexible joints, breakage, or blade-level forces are modeled.
 

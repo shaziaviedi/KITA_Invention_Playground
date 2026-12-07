@@ -1,3 +1,4 @@
+import { NauticalArt } from "./NauticalArt";
 import { InventionLibrary } from "./InventionLibrary";
 import { Onboarding } from "./Onboarding";
 import { useSimulationStore } from "../../state/useSimulationStore";
@@ -31,9 +32,15 @@ export function WorkspaceHeader() {
         <Logo />
         <div className="project-heading">
           {store.view === "build" ? (
-            <h1>Treasure Voyage</h1>
+            <h1 className="voyage-heading">
+              <NauticalArt kind="flag" />
+              Treasure Voyage
+            </h1>
           ) : (
-            <span>Treasure Voyage</span>
+            <span className="voyage-heading">
+              <NauticalArt kind="flag" />
+              Treasure Voyage
+            </span>
           )}
           <button
             className="project-name"

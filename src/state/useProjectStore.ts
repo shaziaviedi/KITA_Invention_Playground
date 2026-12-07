@@ -26,6 +26,7 @@ import {
   validAttachmentTargets,
   type PlacementResult,
 } from "../editor/assembly";
+import { resolveConnectedTransform } from "../editor/connectedTransforms";
 import { EDITOR } from "../editor/config";
 
 const loaded = loadProject();
@@ -57,6 +58,8 @@ interface ProjectStore {
   view: View;
   selectedId: string | null;
   mode: "translate" | "rotate";
+  autoSnap: boolean;
+  toggleAutoSnap: () => void;
   past: Assembly[];
   future: Assembly[];
   tests: TestRecord[];
@@ -189,9 +192,11 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     const parts = get().project.parts;
     commit(
       {
-        parts: adding
-          ? [...parts, part]
-          : parts.map((p) => (p.id === part.id ? part : p)),
+        parts:
+          result.assembly?.parts.map((p) => (p.id === part.id ? part : p)) ??
+          (adding
+            ? [...parts, part]
+            : parts.map((p) => (p.id === part.id ? part : p))),
         connections: result.connections,
       },
       `${getPartDefinition(result.part.kind).name} ${adding ? "placed" : "updated"}${result.snapped ? " and snapped to a matching socket" : ""}.`,
@@ -241,6 +246,14 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     view: "home",
     selectedId: null,
     mode: "translate",
+    autoSnap: true,
+    toggleAutoSnap: () =>
+      set((state) => ({
+        autoSnap: !state.autoSnap,
+        editorMessage: state.autoSnap
+          ? "Auto snap off. Use a socket dot to attach, or move freely."
+          : "Auto snap on. Bring pieces near matching sockets.",
+      })),
     past: [],
     future: [],
     tests: loadTestHistory(),
@@ -364,7 +377,11 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     placePart: (kind, position, rotation = get().placementRotation) => {
       if (!canAdd()) return false;
       return applyPlacement(
-        resolvePlacement(createPart(kind, position, rotation), get().project),
+        resolvePlacement(
+          createPart(kind, position, rotation),
+          get().project,
+          get().autoSnap,
+        ),
         true,
       );
     },
@@ -392,7 +409,15 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
       )
         return true;
       return applyPlacement(
-        resolvePlacement({ ...part, ...patch }, get().project),
+        resolveConnectedTransform(
+          get().project,
+          id,
+          {
+            position: patch.position ?? part.position,
+            rotation: patch.rotation ?? part.rotation,
+          },
+          get().autoSnap,
+        ),
         false,
       );
     },
@@ -448,7 +473,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
       if (connections.length === project.connections.length) return;
       commit(
         { parts: project.parts, connections },
-        "Sockets disconnected. Move the piece away to keep it separate.",
+        "Piece detached. Move it away from the socket to keep it separate.",
       );
     },
     removeSelected: () => {

@@ -1,23 +1,11 @@
 import { useReducedMotion } from "../../utils/useReducedMotion";
-import { Float, RoundedBox } from "@react-three/drei";
+import { Float } from "@react-three/drei";
 import { SceneCanvas } from "./SceneCanvas";
 import { PartMesh } from "./PartMesh";
 import { palette } from "../../styles/palette";
+import { Water } from "./course/Water";
+import { PirateEmblem } from "./course/PirateFlag";
 import { Treasure } from "./Treasure";
-function Wave({
-  position,
-  size = 1,
-}: {
-  position: [number, number, number];
-  size?: number;
-}) {
-  return (
-    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]}>
-      <torusGeometry args={[size, 0.018, 6, 50, Math.PI * 0.68]} />
-      <meshStandardMaterial color={palette["off-white"]} />
-    </mesh>
-  );
-}
 export function HeroScene() {
   const reducedMotion = useReducedMotion();
   return (
@@ -27,24 +15,8 @@ export function HeroScene() {
       position={[10, 10, 13]}
       renderMode={reducedMotion ? "demand" : "always"}
     >
-      <group position={[0, -0.45, 0]} rotation={[0, -0.1, 0]}>
-        <RoundedBox
-          args={[8.8, 0.55, 6.3]}
-          radius={0.28}
-          position={[0, -0.3, 0]}
-          receiveShadow
-          castShadow
-        >
-          <meshStandardMaterial color={palette.water} roughness={0.6} />
-        </RoundedBox>
-        <RoundedBox
-          args={[8.8, 0.12, 6.3]}
-          radius={0.15}
-          position={[0, 0.03, 0]}
-          receiveShadow
-        >
-          <meshStandardMaterial color={palette.ocean} roughness={0.55} />
-        </RoundedBox>
+      <Water mini={false} engine={null} />
+      <group rotation={[0, -0.1, 0]}>
         <mesh position={[-2.7, 0.22, -0.9]} castShadow receiveShadow>
           <cylinderGeometry args={[1.38, 1.55, 0.45, 7]} />
           <meshStandardMaterial color={palette["island-sand"]} />
@@ -70,8 +42,9 @@ export function HeroScene() {
         </mesh>
         <mesh position={[3.28, 1.8, 1.12]}>
           <boxGeometry args={[0.65, 0.4, 0.04]} />
-          <meshStandardMaterial color={palette.orchid} />
+          <meshStandardMaterial color={palette.honeycomb} />
         </mesh>
+        <PirateEmblem position={[3.28, 1.8, 1.145]} size={0.33} />
         <Float
           speed={reducedMotion ? 0 : 1.8}
           rotationIntensity={0.15}
@@ -96,9 +69,6 @@ export function HeroScene() {
         <group position={[-1.2, 0.47, -2.15]} rotation={[0, 0, Math.PI / 2]}>
           <PartMesh kind="cylinder" />
         </group>
-        <Wave position={[0, 0.11, 0]} size={1.5} />
-        <Wave position={[1.6, 0.11, -0.3]} size={0.7} />
-        <Wave position={[-2, 0.11, 1.8]} size={0.6} />
       </group>
     </SceneCanvas>
   );

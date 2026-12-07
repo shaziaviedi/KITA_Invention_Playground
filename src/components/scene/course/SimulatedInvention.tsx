@@ -29,7 +29,7 @@ export function SimulatedInvention({
       root.quaternion.copy(group.body.rotation());
       root.updateMatrixWorld();
     });
-  });
+  }, -2);
   return (
     <>
       {engine.groups.map((group, i) => (

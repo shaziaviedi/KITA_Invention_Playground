@@ -1103,3 +1103,62 @@ main:focus {
 .modal .reflection-save {
   font-size: var(--text-sm);
 }
+
+.nautical-art {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  background: var(--honeycomb);
+  mask: var(--nautical-image) center / contain no-repeat;
+}
+.nautical-chest {
+  --nautical-image: url("/assets/pirate/chest.png");
+}
+.nautical-compass {
+  --nautical-image: url("/assets/pirate/compass.png");
+}
+.nautical-skull {
+  --nautical-image: url("/assets/pirate/skull.png");
+}
+.nautical-ship {
+  --nautical-image: url("/assets/pirate/ship.png");
+}
+.nautical-flag {
+  --nautical-image: url("/assets/pirate/flag.png");
+}
+.voyage-heading,
+.challenge-feature-heading h2,
+.home-header nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.challenge-feature-heading h2 .nautical-art {
+  width: 46px;
+  height: 46px;
+}
+.home-header nav .nautical-art {
+  width: 22px;
+  height: 22px;
+}
+.parts-library > h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.parts-library > h2 svg {
+  color: var(--honeycomb);
+}
+@media (max-width: 640px) {
+  .home-header nav .nautical-art {
+    display: none;
+  }
+  .home-header nav {
+    gap: 12px;
+  }
+  .project-heading .nautical-art {
+    width: 20px;
+    height: 20px;
+  }
+}

@@ -3,6 +3,7 @@ import type { RigidBody } from "@dimforge/rapier3d-compat";
 import type { Assembly, InventionPart } from "../../state/types";
 import { poweredPropeller } from "../../editor/assembly";
 import { getPartDefinition, METERS_PER_UNIT } from "../../parts/catalog";
+import { oceanHeight } from "../ocean";
 import { PHYSICS } from "../constants";
 import { pointVelocity, submergedFraction } from "./buoyancy";
 export function applyPropulsion(
@@ -12,6 +13,7 @@ export function applyPropulsion(
   position: Vector3,
   rotation: Quaternion,
   throttle: number,
+  time = 0,
 ) {
   if (part.kind !== "propeller") return;
   const motor = poweredPropeller(part.id, assembly);
@@ -21,6 +23,7 @@ export function applyPropulsion(
   const immersion = submergedFraction(
     position.y,
     definition.size[1] * METERS_PER_UNIT,
+    oceanHeight(position.x, position.z, time),
   );
   // Above water, the propeller is a weaker air fan.
   const efficiency =

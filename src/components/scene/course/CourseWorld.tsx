@@ -8,21 +8,23 @@ import { Dock } from "./Dock";
 import { Rock } from "./Rock";
 import { CurrentRegion } from "./CurrentRegion";
 import { CourseMarker } from "./CourseMarker";
-import { CourseBoundary } from "./CourseBoundary";
+import type { VoyageSimulation } from "../../../simulation/engine";
 import { Scenery } from "./Scenery";
 
 export const CourseWorld = memo(function CourseWorld({
   course,
   mini,
   cargoLoaded,
+  engine,
 }: {
   course: CourseDefinition;
   mini: boolean;
   cargoLoaded: boolean;
+  engine: VoyageSimulation | null;
 }) {
   return (
     <CourseAssets>
-      <Water water={course.water} />
+      <Water mini={mini} engine={engine} />
       {!cargoLoaded && (
         <group position={course.cargoSpawn}>
           <Treasure />
@@ -38,14 +40,20 @@ export const CourseWorld = memo(function CourseWorld({
         <Rock key={rock.id} rock={rock} mini={mini} />
       ))}
       {course.currents.map((current) => (
-        <CurrentRegion key={current.id} current={current} mini={mini} />
+        <CurrentRegion
+          key={current.id}
+          current={current}
+          mini={mini}
+          engine={engine}
+        />
       ))}
       {course.markers.map((marker) => (
         <CourseMarker key={marker.id} marker={marker} mini={mini} />
       ))}
-      {course.boundaries.map((boundary) => (
-        <CourseBoundary key={boundary.id} boundary={boundary} mini={mini} />
-      ))}
+      {!mini &&
+        course.distantRocks.map((rock) => (
+          <Rock key={rock.id} rock={rock} mini />
+        ))}
       {!mini &&
         course.decorations.map((item) => <Scenery key={item.id} item={item} />)}
     </CourseAssets>

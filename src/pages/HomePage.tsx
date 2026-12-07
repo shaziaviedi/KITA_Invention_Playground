@@ -1,4 +1,5 @@
 import { Lightbulb, Blocks, Waves, RefreshCw } from "lucide-react";
+import { NauticalArt } from "../components/ui/NauticalArt";
 import { Logo } from "../components/ui/Logo";
 import { HeroScene } from "../components/scene/HeroScene";
 import { useProjectStore } from "../state/useProjectStore";
@@ -37,7 +38,10 @@ export function HomePage() {
       <header className="home-header">
         <Logo />
         <nav aria-label="Main navigation">
-          <a href="#playground">The playground</a>
+          <a href="#playground">
+            <NauticalArt kind="ship" />
+            Treasure Voyage
+          </a>
           <a href="#how-it-works">How it works</a>
         </nav>
       </header>
@@ -49,13 +53,13 @@ export function HomePage() {
         >
           <div className="hero-copy">
             <h1 id="hero-heading">
-              Your next idea
+              Uncharted seas
               <br />
-              starts <span>here</span>
+              Your <span>invention</span>
             </h1>
             <p>
-              Invent something that’s yours. Choose your pieces, try a new
-              shape, and see where it takes you.
+              The treasure is stranded. Invent a way to carry it through rocks,
+              currents, and rolling seas.
             </p>
             <button
               className="button button-primary start-button"
@@ -69,17 +73,17 @@ export function HomePage() {
           </div>
           <div className="challenge-feature">
             <div className="challenge-feature-heading">
-              <h2>Treasure Voyage</h2>
-              <p>
-                The treasure is stranded. Can you bring it safely across the
-                sea?
-              </p>
+              <h2>
+                <NauticalArt kind="skull" />
+                Treasure Voyage
+              </h2>
+              <p>A pirate’s treasure. An open sea. What will you invent?</p>
             </div>
             <div className="hero-scene">
               <HeroScene />
             </div>
             <p className="challenge-caption">
-              A sea to cross. Your own way across it.
+              Build your invention, take the helm, and try again.
             </p>
           </div>
         </section>
@@ -106,7 +110,7 @@ export function HomePage() {
       </main>
       <footer className="home-footer">
         <span>© {new Date().getFullYear()} KITA</span>
-        <span>Made for curious minds</span>
+        <span>For curious minds and uncharted ideas</span>
       </footer>
     </div>
   );

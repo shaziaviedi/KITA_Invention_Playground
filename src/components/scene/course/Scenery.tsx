@@ -1,4 +1,5 @@
 import type { DecorationDefinition } from "../../../simulation/course";
+import { PirateEmblem } from "./PirateFlag";
 import { CourseMesh } from "./CourseAssets";
 
 export function Scenery({ item }: { item: DecorationDefinition }) {
@@ -79,16 +80,12 @@ export function Scenery({ item }: { item: DecorationDefinition }) {
             scale={[0.15, 6, 0.15]}
           />
           <CourseMesh
-            shade="flag"
+            shade="sand"
             position={[1.3, 4.7, 0]}
             scale={[2.6, 1.7, 0.1]}
           />
-          <CourseMesh
-            shade="white"
-            position={[1.3, 4.7, -0.065]}
-            rotation={[0, 0, Math.PI / 4]}
-            scale={[0.65, 0.65, 0.025]}
-          />
+          <PirateEmblem position={[1.3, 4.7, -0.065]} size={1.35} />
+          <PirateEmblem position={[1.3, 4.7, 0.065]} size={1.35} />
         </>
       )}
       {item.kind === "treasure-stand" && (

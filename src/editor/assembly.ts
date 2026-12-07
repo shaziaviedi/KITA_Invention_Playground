@@ -16,6 +16,13 @@ const orientation = (part: InventionPart) =>
   new Quaternion().setFromEuler(new Euler(...part.rotation));
 export const endpointKey = (endpoint: SocketEndpoint) =>
   `${endpoint.partId}/${endpoint.socketId}`;
+export function socketsCompatible(a: AttachmentPoint, b: AttachmentPoint) {
+  return (
+    a.kind === b.kind &&
+    (a.kind === "structural" ||
+      (!!a.polarity && !!b.polarity && a.polarity !== b.polarity))
+  );
+}
 export function worldSocket(part: InventionPart, socket: AttachmentPoint) {
   const rotation = orientation(part);
   return {
@@ -109,6 +116,7 @@ export function connectionIsValid(
     a.part.id !== b.part.id &&
     a.socket.kind === connection.kind &&
     b.socket.kind === connection.kind &&
+    socketsCompatible(a.socket, b.socket) &&
     a.position.distanceTo(b.position) <= EDITOR.connectionTolerance &&
     a.normal.dot(b.normal) < -0.999
   );
@@ -162,7 +170,7 @@ function addContactConnections(
         const b = { partId: other.id, socketId: socket.id };
         const targetWorld = worldSocket(other, socket);
         return (
-          source.kind === socket.kind &&
+          socketsCompatible(source, socket) &&
           !occupied.has(endpointKey(b)) &&
           sourceWorld.position.distanceTo(targetWorld.position) <=
             EDITOR.connectionTolerance &&
@@ -184,60 +192,183 @@ export interface PlacementResult {
   connections: PartConnection[];
   error: string | null;
   snapped: boolean;
+  assembly?: Assembly;
 }
 export function resolvePlacement(
   candidate: InventionPart,
   assembly: Assembly,
   snap = true,
+  allowLift = true,
+  acceptsPart?: (part: InventionPart) => boolean,
 ): PlacementResult {
   const occupied = occupiedSockets(assembly.connections, candidate.id);
-  const possibilities: { part: InventionPart; distance: number }[] = [];
+  const possibilities: {
+    result: PlacementResult;
+    distance: number;
+    key: string;
+  }[] = [];
   if (snap) {
     for (const source of getPartDefinition(candidate.kind).sockets) {
+      if (
+        assembly.connections.some((c) =>
+          [c.a, c.b].some(
+            (e) => e.partId === candidate.id && e.socketId === source.id,
+          ),
+        )
+      )
+        continue;
       const sourceWorld = worldSocket(candidate, source);
       for (const other of assembly.parts) {
         if (other.id === candidate.id) continue;
         for (const target of getPartDefinition(other.kind).sockets) {
+          const endpoint = { partId: other.id, socketId: target.id };
           if (
-            source.kind !== target.kind ||
-            occupied.has(endpointKey({ partId: other.id, socketId: target.id }))
+            !socketsCompatible(source, target) ||
+            occupied.has(endpointKey(endpoint))
           )
             continue;
-          const targetWorld = worldSocket(other, target);
           const distance = sourceWorld.position.distanceTo(
-            targetWorld.position,
+            worldSocket(other, target).position,
           );
-          if (
-            distance > EDITOR.snapDistance ||
-            sourceWorld.normal.dot(targetWorld.normal) > -0.999
-          )
-            continue;
-          const delta = targetWorld.position.clone().sub(sourceWorld.position);
-          possibilities.push({
-            part: {
-              ...candidate,
-              position: vector(candidate.position).add(delta).toArray() as Vec3,
-            },
-            distance,
-          });
+          if (distance > EDITOR.snapDistance) continue;
+          const result = fitSocket(
+            candidate,
+            assembly,
+            endpoint,
+            source,
+            allowLift,
+          );
+          if (!result.error && (!acceptsPart || acceptsPart(result.part)))
+            possibilities.push({
+              result,
+              distance,
+              key: `${endpointKey(endpoint)}/${source.id}`,
+            });
         }
       }
     }
   }
-  const snapped = possibilities
-    .sort((a, b) => a.distance - b.distance)
-    .find((option) => !placementError(option.part, assembly.parts));
-  const part = snapped?.part ?? candidate;
-  const error = placementError(part, assembly.parts);
+  const snapped = possibilities.sort(
+    (a, b) => a.distance - b.distance || a.key.localeCompare(b.key),
+  )[0];
+  if (snapped) return snapped.result;
+  const error = placementError(candidate, assembly.parts);
+  return {
+    part: candidate,
+    error,
+    snapped: false,
+    connections: error
+      ? assembly.connections
+      : addContactConnections(candidate, assembly.parts, assembly.connections),
+  };
+}
+
+export function connectedPartIds(id: string, assembly: Assembly) {
+  const ids = new Set([id]);
+  const links = reconcileConnections(assembly.parts, assembly.connections);
+  for (const current of ids)
+    for (const link of links) {
+      if (link.a.partId === current) ids.add(link.b.partId);
+      if (link.b.partId === current) ids.add(link.a.partId);
+    }
+  return ids;
+}
+
+function fitSocket(
+  candidate: InventionPart,
+  assembly: Assembly,
+  endpoint: SocketEndpoint,
+  source: AttachmentPoint,
+  allowLift = true,
+): PlacementResult {
+  const target = socketForEndpoint(assembly.parts, endpoint)!;
+  const sourceNormal = worldSocket(candidate, source).normal;
+  let rotation = new Quaternion()
+    .setFromUnitVectors(sourceNormal, target.normal.clone().negate())
+    .multiply(orientation(candidate));
+  if (source.kind === "drive") {
+    // A shaft has a local up vector too, so arbitrary motor rotations keep their roll.
+    const frame = (normal: Vector3, up: Vector3) => {
+      const z = normal.normalize();
+      const y = up.addScaledVector(z, -up.dot(z)).normalize();
+      return new Quaternion().setFromRotationMatrix(
+        new Matrix4().makeBasis(y.clone().cross(z), y, z),
+      );
+    };
+    rotation = frame(
+      target.normal.clone().negate(),
+      vector(target.socket.up ?? [0, 1, 0]).applyQuaternion(
+        orientation(target.part),
+      ),
+    ).multiply(
+      frame(vector(source.normal), vector(source.up ?? [0, 1, 0])).invert(),
+    );
+  }
+  let part: InventionPart = {
+    ...candidate,
+    rotation: new Euler()
+      .setFromQuaternion(rotation)
+      .toArray()
+      .slice(0, 3) as Vec3,
+    position: target.position
+      .clone()
+      .sub(vector(source.position).applyQuaternion(rotation))
+      .toArray() as Vec3,
+  };
+  let others = assembly.parts.filter((p) => p.id !== candidate.id);
+  const lifted = new Set<string>();
+  const lift = -partBounds(part).min.y;
+  // A floor-mounted motor's larger propeller needs clearance; lift its linked structure atomically.
+  if (
+    allowLift &&
+    source.kind === "drive" &&
+    lift > EDITOR.contactInset &&
+    !assembly.parts.some((p) => p.id === candidate.id)
+  ) {
+    const linked = connectedPartIds(target.part.id, assembly);
+    linked.forEach((id) => lifted.add(id));
+    others = others.map((p) =>
+      linked.has(p.id)
+        ? {
+            ...p,
+            position: [
+              p.position[0],
+              p.position[1] + lift,
+              p.position[2],
+            ] as Vec3,
+          }
+        : p,
+    );
+    part = {
+      ...part,
+      position: [part.position[0], part.position[1] + lift, part.position[2]],
+    };
+  }
+  const parts = [...others, part];
+  const error =
+    placementError(part, others) ??
+    others
+      .filter((p) => lifted.has(p.id))
+      .map((p) =>
+        placementError(
+          p,
+          others.filter((other) => !lifted.has(other.id)),
+        ),
+      )
+      .find(Boolean) ??
+    null;
+  const connections = error
+    ? assembly.connections
+    : addContactConnections(part, others, assembly.connections);
   return {
     part,
     error,
-    snapped: !!snapped,
-    connections: error
-      ? assembly.connections
-      : addContactConnections(part, assembly.parts, assembly.connections),
+    connections,
+    snapped: !error,
+    assembly: { parts, connections },
   };
 }
+
 export function alignToSocket(
   candidate: InventionPart,
   assembly: Assembly,
@@ -257,32 +388,16 @@ export function alignToSocket(
     )
   )
     return fail("That socket already has a connection.");
-  // Prefer the current orientation before trying another face.
   const sources = getPartDefinition(candidate.kind)
-    .sockets.filter((socket) => socket.kind === target.socket.kind)
+    .sockets.filter((socket) => socketsCompatible(socket, target.socket))
     .sort(
       (a, b) =>
         worldSocket(candidate, a).normal.dot(target.normal) -
         worldSocket(candidate, b).normal.dot(target.normal),
     );
   for (const source of sources) {
-    const sourceNormal = worldSocket(candidate, source).normal;
-    const rotation = new Quaternion()
-      .setFromUnitVectors(sourceNormal, target.normal.clone().negate())
-      .multiply(orientation(candidate));
-    const rotated = {
-      ...candidate,
-      rotation: new Euler()
-        .setFromQuaternion(rotation)
-        .toArray()
-        .slice(0, 3) as Vec3,
-    };
-    const position = target.position
-      .clone()
-      .sub(vector(source.position).applyQuaternion(rotation))
-      .toArray() as Vec3;
-    const result = resolvePlacement({ ...rotated, position }, assembly, false);
-    if (!result.error) return { ...result, snapped: true };
+    const result = fitSocket(candidate, assembly, endpoint, source);
+    if (!result.error) return result;
   }
   return fail(
     "This piece cannot fit that socket. Try a different attachment point.",
@@ -313,7 +428,9 @@ export function poweredPropeller(partId: string, assembly: Assembly) {
   if (!propeller) return null;
   const connection = assembly.connections.find(
     (c) =>
-      c.kind === "drive" && (c.a.partId === partId || c.b.partId === partId),
+      connectionIsValid(c, assembly.parts) &&
+      c.kind === "drive" &&
+      (c.a.partId === partId || c.b.partId === partId),
   );
   const motorId =
     connection &&

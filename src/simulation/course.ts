@@ -68,6 +68,7 @@ export interface CourseDefinition {
   islands: IslandDefinition[];
   docks: DockDefinition[];
   rocks: RockDefinition[];
+  distantRocks: RockDefinition[];
   currents: CurrentDefinition[];
   markers: MarkerDefinition[];
   boundaries: BoundaryDefinition[];
@@ -109,23 +110,13 @@ const dock = (id: string, position: Vec3): DockDefinition => {
     ),
   };
 };
-const boundary = (id: string, from: Vec3, to: Vec3): BoundaryDefinition => {
-  const position = from.map((n, i) => (n + to[i]) / 2) as Vec3;
-  const size: Vec3 = [
-    Math.abs(to[0] - from[0]) || 0.5,
-    6,
-    Math.abs(to[2] - from[2]) || 0.5,
-  ];
-  return { id, from, to, collider: collider(position, size) };
-};
-
 // Y is up; all lengths use the same 10 cm units as the editor. The simulation converts lengths to metres.
 export const COURSE: CourseDefinition = {
   id: "treasure-voyage",
   title: "Treasure Voyage",
   units: { metersPerUnit: 0.1, up: "y" },
   simulationAvailable: true,
-  water: { position: [0, -1.2, 0], size: [100, 2.4, 124], surfaceY: 0 },
+  water: { position: [0, -1.2, 0], size: [4000, 2.4, 4000], surfaceY: 0 },
   bounds: { position: [0, 4, 0], size: [72, 20, 112] },
   launch: { position: [0, 0.12, -25], size: [26, 28, 26], heading: 0 },
   cargoSpawn: [-10, 1.7, -42],
@@ -170,6 +161,10 @@ export const COURSE: CourseDefinition = {
     rock("west-rock", [-14, 0.6, 16], [5, 4, 5], 0.1),
     rock("east-rock", [8, 0.45, 17], [4, 3, 4], -0.4),
   ],
+  distantRocks: [
+    rock("distant-west", [-170, -2, 190], [48, 26, 60], 0.3),
+    rock("distant-east", [210, -3, 290], [72, 34, 90], -0.4),
+  ],
   currents: [
     {
       id: "cross-current",
@@ -195,12 +190,7 @@ export const COURSE: CourseDefinition = {
       facing: Math.PI,
     },
   ],
-  boundaries: [
-    boundary("west", [-36, 0, -56], [-36, 0, 56]),
-    boundary("east", [36, 0, -56], [36, 0, 56]),
-    boundary("south", [-36, 0, -56], [36, 0, -56]),
-    boundary("north", [-36, 0, 56], [36, 0, 56]),
-  ],
+  boundaries: [],
   decorations: [
     {
       id: "start-crate",
@@ -270,6 +260,6 @@ export const COURSE: CourseDefinition = {
     overviewPosition: [90, 100, -108],
     overviewTarget: [0, 0, 0],
     fov: 48,
-    far: 500,
+    far: 6000,
   },
 };

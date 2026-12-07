@@ -1,4 +1,5 @@
-import { Play, Compass } from "lucide-react";
+import { NauticalArt } from "./NauticalArt";
+import { Play } from "lucide-react";
 import { CourseScene } from "../scene/CourseScene";
 import { useProjectStore } from "../../state/useProjectStore";
 import { useSimulationStore } from "../../state/useSimulationStore";
@@ -26,7 +27,10 @@ export function TestPanel() {
         )}
       </div>
       <div className="course-overview">
-        <h2>Treasure Voyage</h2>
+        <h2 className="voyage-heading">
+          <NauticalArt kind="compass" />
+          Your crossing
+        </h2>
         <div className="course-preview-scene">
           <CourseScene mini />
         </div>
@@ -34,7 +38,7 @@ export function TestPanel() {
           className="button button-outline explore-button"
           onClick={() => navigate("test")}
         >
-          <Compass size={17} />
+          <NauticalArt kind="compass" />
           Explore the course
         </button>
       </div>

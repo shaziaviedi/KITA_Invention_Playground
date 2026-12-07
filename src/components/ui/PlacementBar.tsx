@@ -59,7 +59,7 @@ export function PlacementBar() {
         </button>
       </div>
       <p>
-        Click a free spot or a matching dot. Green fits; rose needs more space.
+        Bring it near a matching socket to snap. Green fits; rose needs more space.
       </p>
     </div>
   );

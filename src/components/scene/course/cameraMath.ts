@@ -20,7 +20,7 @@ export function overviewFrame(
       new Vector3(0, 1, 0),
     )
     .invert();
-  const bounds = regionBounds(course.water).union(regionBounds(course.bounds));
+  const bounds = regionBounds(course.bounds);
   bounds.translate(target.clone().negate()).applyMatrix4(view);
   const size = bounds.getSize(new Vector3());
   const aspect = Math.max(width, 1) / Math.max(height, 1);

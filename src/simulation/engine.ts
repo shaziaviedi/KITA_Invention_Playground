@@ -8,6 +8,7 @@ import { poweredPropeller } from "../editor/assembly";
 import { getPartDefinition, METERS_PER_UNIT } from "../parts/catalog";
 import { COURSE } from "./course";
 import { isInsideRegion } from "./courseGeometry";
+import { oceanHeight } from "./ocean";
 import { PHYSICS } from "./constants";
 import { evaluateTest } from "./evaluation";
 import type {
@@ -163,7 +164,13 @@ export class VoyageSimulation {
       group.body.resetTorques(true);
       for (const part of group.parts) {
         const { position, rotation } = this.partPose(group, part);
-        applyWaterForces(group.body, part, position, rotation);
+        applyWaterForces(
+          group.body,
+          part,
+          position,
+          rotation,
+          this.steps * PHYSICS.step,
+        );
         applyPropulsion(
           group.body,
           part,
@@ -171,8 +178,16 @@ export class VoyageSimulation {
           position,
           rotation,
           input.throttle,
+          this.steps * PHYSICS.step,
         );
-        applySteering(group.body, part, position, rotation, input.steer);
+        applySteering(
+          group.body,
+          part,
+          position,
+          rotation,
+          input.steer,
+          this.steps * PHYSICS.step,
+        );
       }
     }
     this.world.step();
@@ -221,12 +236,17 @@ export class VoyageSimulation {
       const size = vector(
         getPartDefinition(item.part.kind).size,
       ).multiplyScalar(METERS_PER_UNIT);
-      const extentY = [
-        new Vector3(size.x / 2, 0, 0),
-        new Vector3(0, size.y / 2, 0),
-        new Vector3(0, 0, size.z / 2),
-      ].reduce((n, v) => n + Math.abs(v.applyQuaternion(item.rotation).y), 0);
-      wet ||= item.position.y - extentY < -PHYSICS.wetDepthM;
+      for (const x of [-0.5, 0.5])
+        for (const y of [-0.5, 0.5])
+          for (const z of [-0.5, 0.5]) {
+            const corner = new Vector3(x * size.x, y * size.y, z * size.z)
+              .applyQuaternion(item.rotation)
+              .add(item.position);
+            wet ||=
+              corner.y <
+              oceanHeight(corner.x, corner.z, this.steps * PHYSICS.step) -
+                PHYSICS.wetDepthM;
+          }
       supported &&= this.cargoSupported(
         item.group,
         item.part,
@@ -286,7 +306,12 @@ export class VoyageSimulation {
           (vector(getPartDefinition(part.kind).size).length() *
             METERS_PER_UNIT) /
             2 <
-        -0.1
+        oceanHeight(
+          pose.position.x,
+          pose.position.z,
+          this.steps * PHYSICS.step,
+        ) -
+          0.1
       );
     });
     this.sunkFor = allUnderwater ? this.sunkFor + duration : 0;

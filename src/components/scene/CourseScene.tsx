@@ -39,9 +39,14 @@ export function CourseScene({
       sceneRadius={75}
       lighting="daylight"
     >
-      <color attach="background" args={[palette.navy]} />
+      <color
+        attach="background"
+        args={[mini ? palette.navy : palette["ocean-sky"]]}
+      />
+      {!mini && <fog attach="fog" args={[palette["ocean-sky"], 180, 1400]} />}
       <CourseWorld
         course={COURSE}
+        engine={engine}
         mini={mini}
         cargoLoaded={parts.some((part) => part.kind === "treasure")}
       />

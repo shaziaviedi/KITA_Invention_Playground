@@ -2,6 +2,7 @@ import { Onboarding } from "../components/ui/Onboarding";
 import { useState } from "react";
 import {
   Move,
+  Magnet,
   RotateCw,
   Trash2,
   Maximize,
@@ -64,6 +65,15 @@ export function BuildPage() {
               >
                 <RotateCw size={18} />
               </IconButton>
+              <button
+                className="snap-toggle"
+                aria-pressed={store.autoSnap}
+                title="Automatically align nearby compatible sockets"
+                onClick={store.toggleAutoSnap}
+              >
+                <Magnet size={17} />
+                Snap
+              </button>
               <IconButton
                 label="Duplicate selected piece (⌘/Ctrl D)"
                 onClick={store.duplicateSelected}

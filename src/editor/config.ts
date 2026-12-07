@@ -4,7 +4,7 @@ export const EDITOR = {
   boundary: 12,
   maxHeight: 12,
   gridStep: 0.25,
-  snapDistance: 0.5,
+  snapDistance: 1.1,
   connectionTolerance: 0.015,
   contactInset: 0.001,
   rotationStep: Math.PI / 12,

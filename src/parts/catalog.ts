@@ -12,6 +12,8 @@ export interface AttachmentPoint {
   kind: SocketKind;
   position: Vec3;
   normal: Vec3;
+  up?: Vec3;
+  polarity?: "input" | "output";
 }
 export interface CollisionBox {
   size: Vec3;
@@ -145,7 +147,14 @@ export const PARTS: PartDefinition[] = [
     functional: { role: "power", maxPowerW: 12 },
     sockets: [
       ...faceSockets([0.9, 0.75, 0.8]).filter((s) => s.id !== "front"),
-      { id: "drive", kind: "drive", position: [0, 0, 0.4], normal: [0, 0, 1] },
+      {
+        id: "drive",
+        kind: "drive",
+        polarity: "output",
+        position: [0, 0, 0.4],
+        normal: [0, 0, 1],
+        up: [0, 1, 0],
+      },
     ],
   }),
   definePart({
@@ -161,6 +170,8 @@ export const PARTS: PartDefinition[] = [
       {
         id: "drive",
         kind: "drive",
+        polarity: "input",
+        up: [0, 1, 0],
         position: [0, 0, -0.225],
         normal: [0, 0, -1],
       },
@@ -199,7 +210,13 @@ export const PARTS: PartDefinition[] = [
     functional: { role: "holder" },
     sockets: [
       ...faceSockets([1.7, 0.7, 1.4]).filter((s) => s.id !== "top"),
-      { id: "cargo", kind: "cargo", position: [0, -0.2, 0], normal: [0, 1, 0] },
+      {
+        id: "cargo",
+        kind: "cargo",
+        polarity: "output",
+        position: [0, -0.2, 0],
+        normal: [0, 1, 0],
+      },
     ],
     collisionBoxes: [
       { size: [1.7, 0.15, 1.4], center: [0, -0.275, 0] },
@@ -222,6 +239,7 @@ export const PARTS: PartDefinition[] = [
       {
         id: "cargo",
         kind: "cargo",
+        polarity: "input",
         position: [0, -0.35, 0],
         normal: [0, -1, 0],
       },

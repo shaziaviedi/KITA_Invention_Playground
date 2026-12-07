@@ -4,7 +4,7 @@ import { COURSE } from "../../../simulation/course";
 import { regionBounds } from "../../../simulation/courseGeometry";
 import { followFrame, overviewFrame } from "./cameraMath";
 
-const box = regionBounds(COURSE.water).union(regionBounds(COURSE.bounds));
+const box = regionBounds(COURSE.bounds);
 const corners = [box.min.x, box.max.x].flatMap((x) =>
   [box.min.y, box.max.y].flatMap((y) =>
     [box.min.z, box.max.z].map((z) => new Vector3(x, y, z)),
@@ -56,6 +56,18 @@ describe("course camera framing", () => {
       expect(Math.abs(point.x)).toBeLessThan(1);
       expect(Math.abs(point.y)).toBeLessThan(1);
     });
+  });
+  it("frames the route independently of the distant ocean extent", () => {
+    const frame = overviewFrame(COURSE, 900, 560);
+    const largerOcean = {
+      ...COURSE,
+      water: {
+        ...COURSE.water,
+        size: [8000, 2.4, 8000] as [number, number, number],
+      },
+    };
+    expect(overviewFrame(largerOcean, 900, 560)).toEqual(frame);
+    expect(new Vector3(...frame.position).length()).toBeLessThan(300);
   });
   it("follows actual anchor displacement and accommodates wider inventions", () => {
     const a = followFrame([0, 0, 0], [2, 1, 2], 0);

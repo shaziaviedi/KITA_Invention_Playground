@@ -23,7 +23,7 @@ export function TestLog() {
   const selected = attempts[selectedIndex];
   return (
     <section className="test-history" aria-labelledby="test-log-heading">
-      <h2 id="test-log-heading">Test log</h2>
+      <h2 id="test-log-heading">Voyage log</h2>
       {attempts.length ? (
         <ol
           ref={list}
@@ -60,7 +60,9 @@ export function TestLog() {
           ))}
         </ol>
       ) : (
-        <p className="history-empty">Your experiments will appear here.</p>
+        <p className="history-empty">
+          Your crossings and discoveries will appear here.
+        </p>
       )}
       {selected && (
         <Modal

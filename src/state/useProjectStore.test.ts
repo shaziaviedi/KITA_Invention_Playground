@@ -59,11 +59,17 @@ describe("connected editor transactions", () => {
     expect(
       store.getState().updatePart(secondId, { position: [4, 0.375, 0] }),
     ).toBe(true);
-    expect(store.getState().project.connections).toHaveLength(0);
-    store.getState().undo();
     expect(store.getState().project.connections).toEqual(connected.connections);
+    expect(
+      store.getState().project.parts.find((p) => p.id === firstId)!.position,
+    ).toEqual([2, 0.375, 0]);
+    store.getState().undo();
+    expect(store.getState().project).toMatchObject({
+      parts: connected.parts,
+      connections: connected.connections,
+    });
     store.getState().redo();
-    expect(store.getState().project.connections).toHaveLength(0);
+    expect(store.getState().project.connections).toEqual(connected.connections);
     store.getState().undo();
     store.getState().select(firstId);
     store.getState().removeSelected();
@@ -75,8 +81,8 @@ describe("connected editor transactions", () => {
   });
   it("rejects overlapping moves atomically without adding undo entries", async () => {
     const { useProjectStore: store } = await import("./useProjectStore");
-    store.getState().placePart("buoyant-block", [0, 0.375, 0]);
-    store.getState().placePart("buoyant-block", [4, 0.375, 0]);
+    store.getState().placePart("sphere", [0, 0.5, 0]);
+    store.getState().placePart("treasure", [4, 0.375, 0]);
     const before = store.getState();
     expect(
       before.updatePart(before.selectedId!, { position: [0, 0.375, 0] }),
@@ -145,4 +151,56 @@ describe("connected editor transactions", () => {
       store.getState().project.parts.find((p) => p.id === id)?.rotation,
     ).toEqual([0, 0, 0]);
   });
+});
+
+it("undoes and reloads the complete floor-clearance attachment transaction", async () => {
+  const { useProjectStore: store } = await import("./useProjectStore");
+  store.getState().addPart("motor");
+  const before = structuredClone(store.getState().project);
+  const motor = before.parts[0];
+  store.getState().beginPlacement("propeller");
+  expect(
+    store.getState().placeAtSocket({ partId: motor.id, socketId: "drive" }),
+  ).toBe(true);
+  const attached = structuredClone(store.getState().project);
+  expect(
+    attached.parts.find((p) => p.id === motor.id)!.position[1],
+  ).toBeCloseTo(0.6);
+  store.getState().undo();
+  expect(store.getState().project.parts).toEqual(before.parts);
+  store.getState().redo();
+  expect(store.getState().project.parts).toEqual(attached.parts);
+  expect(store.getState().project.connections).toEqual(attached.connections);
+  expect(
+    store
+      .getState()
+      .updatePart(motor.id, { position: [2, 3, 1], rotation: [0.4, 0.8, 0.1] }),
+  ).toBe(true);
+  const moved = structuredClone(store.getState().project);
+  store.getState().saveInvention();
+  vi.resetModules();
+  const { useProjectStore: reloaded } = await import("./useProjectStore");
+  expect(reloaded.getState().project).toEqual(moved);
+  reloaded.getState().navigate("test");
+  reloaded.getState().navigate("build");
+  expect(reloaded.getState().project).toEqual(moved);
+});
+
+it("lets the learner turn automatic snapping off for precise detached placement", async () => {
+  const { useProjectStore: store } = await import("./useProjectStore");
+  store.getState().placePart("buoyant-block", [0, 0.375, 0]);
+  store.getState().toggleAutoSnap();
+  expect(store.getState().autoSnap).toBe(false);
+  store.getState().placePart("buoyant-block", [2.3, 0.375, 0]);
+  const second = store.getState().selectedId!;
+  expect(store.getState().project.connections).toEqual([]);
+  expect(store.getState().project.parts[1].position[0]).toBe(2.3);
+  store.getState().toggleAutoSnap();
+  store.getState().updatePart(second, { position: [2.2, 0.375, 0] });
+  expect(store.getState().project.connections).toHaveLength(1);
+  store.getState().disconnectSelected();
+  store.getState().toggleAutoSnap();
+  store.getState().updatePart(second, { position: [2.1, 0.375, 0] });
+  expect(store.getState().project.connections).toEqual([]);
+  expect(store.getState().project.parts[1].position[0]).toBe(2.1);
 });

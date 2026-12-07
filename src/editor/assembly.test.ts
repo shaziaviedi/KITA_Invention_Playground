@@ -44,7 +44,7 @@ describe("placement and explicit socket connections", () => {
     const block = part("buoyant-block", [0, 0.375, 0]);
     const assembly = { parts: [block], connections: [] };
     expect(
-      resolvePlacement(part("motor", [0, 0.375, 0]), assembly).error,
+      resolvePlacement(part("motor", [0, 0.375, 0]), assembly, false).error,
     ).toContain("occupied");
     expect(placementError(part("beam", [0, 0, 0]), [])).toContain("above");
     expect(placementError(part("platform", [12, 1, 0]), [])).toContain(

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Anchor, Plus, Search } from "lucide-react";
 import { PARTS } from "../../parts/catalog";
 import type { PartCategory } from "../../state/types";
 import { useProjectStore } from "../../state/useProjectStore";
@@ -28,7 +28,9 @@ export function PartsLibrary() {
   );
   return (
     <aside className="parts-library" aria-labelledby="parts-heading">
-      <h2 id="parts-heading">Parts</h2>
+      <h2 id="parts-heading">
+        <Anchor size={20} aria-hidden="true" /> Parts
+      </h2>
       <div className="search-field">
         <Search size={16} />
         <input

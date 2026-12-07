@@ -546,3 +546,20 @@ select {
     margin-bottom: 22px;
   }
 }
+.snap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px;
+  font-size: var(--text-sm);
+  border-radius: var(--radius-sm);
+}
+.snap-toggle[aria-pressed="true"] {
+  background: var(--honeycomb);
+  color: var(--night);
+}
+.snap-toggle:not([aria-pressed="true"]):hover {
+  background: var(--surface-raised);
+}

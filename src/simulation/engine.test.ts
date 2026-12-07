@@ -1,7 +1,7 @@
 import { resolvePlacement, reconcileConnections } from "../editor/assembly";
 import { defaultProperties, getPartDefinition } from "../parts/catalog";
 import type { Assembly, PartKind, Vec3 } from "../state/types";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { initializePhysics, VoyageSimulation } from "./engine";
 import { voyageFixture } from "./fixtures";
 import { PHYSICS } from "./constants";
@@ -338,4 +338,40 @@ it("does not grant steering when a build has no rudder", () => {
   expect(first.primary.body.rotation()).toEqual(second.primary.body.rotation());
   first.dispose();
   second.dispose();
+});
+
+it("applies changing wave lift and torque through real rigid-body forces", async () => {
+  const { applyWaterForces } = await import("./physics/buoyancy");
+  const { Vector3, Quaternion } = await import("three");
+  const sim = new VoyageSimulation(voyageFixture());
+  const body = sim.primary.body;
+  const float = sim.primary.parts.find((p) => p.kind === "buoyant-block")!;
+  const position = new Vector3(0, 0, 0);
+  const before = { ...body.translation() };
+  const applied = vi.spyOn(body, "addForceAtPoint");
+  const total = () =>
+    applied.mock.calls.reduce(
+      (sum, [force, point]) => ({
+        force: sum.force.add(new Vector3().copy(force)),
+        torque: sum.torque.add(
+          new Vector3()
+            .copy(point)
+            .sub(new Vector3().copy(body.worldCom()))
+            .cross(new Vector3().copy(force)),
+        ),
+      }),
+      { force: new Vector3(), torque: new Vector3() },
+    );
+  body.resetForces(true);
+  body.resetTorques(true);
+  applyWaterForces(body, float, position, new Quaternion(), 0);
+  const first = total();
+  applied.mockClear();
+  body.resetForces(true);
+  body.resetTorques(true);
+  applyWaterForces(body, float, position, new Quaternion(), 0.37);
+  expect(total().force.y).not.toBeCloseTo(first.force.y, 4);
+  expect(total().torque).not.toEqual(first.torque);
+  expect(body.translation()).toEqual(before);
+  sim.dispose();
 });

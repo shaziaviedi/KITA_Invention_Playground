@@ -28,17 +28,26 @@ function createAssets() {
   arrow.lineTo(0.45, 0.3);
   arrow.lineTo(-2, 0.3);
   arrow.closePath();
+  const shore = new CylinderGeometry(0.85, 1, 1, 16);
+  const vertices = shore.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const angle = Math.atan2(vertices.getZ(i), vertices.getX(i));
+    const contour =
+      0.95 + 0.035 * Math.sin(angle * 3 + 0.6) + 0.015 * Math.cos(angle * 5);
+    vertices.setX(i, vertices.getX(i) * contour);
+    vertices.setZ(i, vertices.getZ(i) * contour);
+  }
+  shore.computeVertexNormals();
   const geometries = {
     box: new BoxGeometry(1, 1, 1),
     cylinder: new CylinderGeometry(1, 1, 1, 8),
-    island: new CylinderGeometry(1, 1, 1, 12),
+    island: shore,
     cone: new ConeGeometry(1, 1, 4),
     rock: new DodecahedronGeometry(1, 0),
     sphere: new SphereGeometry(1, 8, 6),
     arrow: new ShapeGeometry(arrow),
   };
   const colors = {
-    water: palette.ocean,
     sand: palette.honeycomb,
     grass: palette.jade,
     wood: palette["dark-oak"],
@@ -47,14 +56,13 @@ function createAssets() {
     violet: palette.violet,
     rope: palette.honeycomb,
     white: palette["off-white"],
-    flag: palette.orchid,
   };
   const materials = Object.fromEntries(
     Object.entries(colors).map(([name, color]) => [
       name,
       new MeshStandardMaterial({
         color,
-        roughness: name === "water" ? 0.65 : 0.9,
+        roughness: 0.9,
         flatShading: true,
       }),
     ]),

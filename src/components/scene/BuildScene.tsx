@@ -53,6 +53,28 @@ function BuildContents() {
           onPlacementPoint={onPlacementPoint}
         />
       ))}
+      {preview?.assembly?.parts
+        .filter(
+          (p) =>
+            p.id !== preview.part.id &&
+            parts.some(
+              (original) =>
+                original.id === p.id &&
+                original.position.some(
+                  (n, i) => Math.abs(n - p.position[i]) > 1e-6,
+                ),
+            ),
+        )
+        .map((p) => (
+          <group
+            key={`lift-${p.id}`}
+            position={p.position}
+            rotation={p.rotation}
+            raycast={() => null}
+          >
+            <PartMesh kind={p.kind} color={palette.success} opacity={0.35} />
+          </group>
+        ))}
       {preview && (
         <group
           position={preview.part.position}

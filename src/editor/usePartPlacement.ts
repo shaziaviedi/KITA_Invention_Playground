@@ -16,6 +16,7 @@ function belongsToPart(object: Object3D | null): boolean {
 export function usePartPlacement() {
   const { gl, camera, scene } = useThree();
   const kind = useProjectStore((s) => s.placementKind);
+  const autoSnap = useProjectStore((s) => s.autoSnap);
   const rotation = useProjectStore((s) => s.placementRotation);
   const project = useProjectStore((s) => s.project);
   const [position, setPosition] = useState<Vec3 | null>(null);
@@ -101,7 +102,11 @@ export function usePartPlacement() {
     const point =
       position ??
       placementCenter(new Vector3(), new Vector3(0, 1, 0), kind, rotation);
-    return resolvePlacement(createPart(kind, point, rotation), project);
-  }, [kind, rotation, position, project]);
+    return resolvePlacement(
+      createPart(kind, point, rotation),
+      project,
+      autoSnap,
+    );
+  }, [kind, rotation, position, project, autoSnap]);
   return { preview, onPlacementPoint };
 }

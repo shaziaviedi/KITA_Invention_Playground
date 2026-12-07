@@ -1,3 +1,4 @@
+import { NauticalArt } from "../components/ui/NauticalArt";
 import { AttemptReview } from "../components/ui/AttemptReview";
 import { useState } from "react";
 import { CornerUpLeft, Play, RotateCcw, Pause } from "lucide-react";
@@ -58,7 +59,10 @@ export function TestPage() {
         className={`testing-layout${snapshot && !result ? " is-testing" : ""}`}
       >
         <div className="testing-top">
-          <h1>Treasure Voyage</h1>
+          <h1 className="voyage-heading">
+            <NauticalArt kind="compass" />
+            Treasure Voyage
+          </h1>
           <button className="button button-outline" onClick={returnToBuild}>
             <CornerUpLeft size={17} />
             Return to build
@@ -150,7 +154,12 @@ export function TestPage() {
                   ) : (
                     result && (
                       <>
-                        <h2>{resultTitle}</h2>
+                        <h2 className="voyage-heading">
+                          {result?.outcome === "success" && (
+                            <NauticalArt kind="chest" />
+                          )}
+                          {resultTitle}
+                        </h2>
                         <p>
                           {snapshot.elapsed.toFixed(1)}s ·{" "}
                           {Math.round(snapshot.progress * 100)}% of course

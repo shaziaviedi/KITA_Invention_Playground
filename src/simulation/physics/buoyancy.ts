@@ -4,6 +4,7 @@ import { getPartDefinition, METERS_PER_UNIT } from "../../parts/catalog";
 import type { InventionPart } from "../../state/types";
 import { PHYSICS } from "../constants";
 import { COURSE } from "../course";
+import { sampleOcean, type OceanSample } from "../ocean";
 import { vector } from "./assembly";
 export function submergedFraction(
   pointY: number,
@@ -15,17 +16,20 @@ export function submergedFraction(
     Math.min(1, 0.5 + (surfaceM - pointY) / Math.max(heightM, 0.005)),
   );
 }
-export function waterVelocity(point: Vector3) {
+export function waterVelocity(point: Vector3, time = 0, surface?: OceanSample) {
   const current = COURSE.currents.find(
     (c) =>
       Math.abs(point.x / METERS_PER_UNIT - c.position[0]) <= c.size[0] / 2 &&
       Math.abs(point.z / METERS_PER_UNIT - c.position[2]) <= c.size[2] / 2,
   );
-  return current
-    ? vector(current.direction).multiplyScalar(
-        current.speedUnitsPerSecond * METERS_PER_UNIT,
-      )
-    : new Vector3();
+  const wave = surface ?? sampleOcean(point.x, point.z, time, point.y);
+  const velocity = new Vector3(...wave.velocity);
+  if (current)
+    velocity.addScaledVector(
+      vector(current.direction),
+      current.speedUnitsPerSecond * METERS_PER_UNIT,
+    );
+  return velocity;
 }
 export function pointVelocity(body: RigidBody, point: Vector3) {
   const velocity = new Vector3().copy(body.linvel());
@@ -40,6 +44,7 @@ export function applyWaterForces(
   part: InventionPart,
   position: Vector3,
   rotation: Quaternion,
+  time = 0,
 ) {
   const definition = getPartDefinition(part.kind);
   const size = vector(definition.size).multiplyScalar(METERS_PER_UNIT);
@@ -56,7 +61,12 @@ export function applyWaterForces(
       const point = new Vector3(x * size.x, 0, z * size.z)
         .applyQuaternion(rotation)
         .add(position);
-      const submerged = submergedFraction(point.y, columnHeight);
+      const surface = sampleOcean(point.x, point.z, time, point.y);
+      const submerged = submergedFraction(
+        point.y,
+        columnHeight,
+        surface.height,
+      );
       const force = new Vector3(
         0,
         (PHYSICS.waterDensity *
@@ -66,7 +76,9 @@ export function applyWaterForces(
           4,
         0,
       );
-      const relative = pointVelocity(body, point).sub(waterVelocity(point));
+      const relative = pointVelocity(body, point).sub(
+        waterVelocity(point, time, surface),
+      );
       const areas = [size.y * size.z, size.x * size.z, size.x * size.y];
       axes.forEach((axis, i) => {
         const speed = relative.dot(axis);

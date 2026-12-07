@@ -118,6 +118,9 @@ export function PartInspector() {
               </fieldset>
             ))}
           </div>
+          <p className="settings-note">
+            Linked pieces move together. Detach to move one piece.
+          </p>
           <div className="connection-summary">
             <span>
               <Link2 size={15} />
@@ -126,7 +129,7 @@ export function PartInspector() {
             {!!links.length && (
               <button className="text-button" onClick={disconnect}>
                 <Unlink size={13} />
-                Disconnect
+                Detach piece
               </button>
             )}
           </div>

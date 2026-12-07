@@ -15,7 +15,7 @@ const steps = [
   },
   {
     title: "Move and rotate",
-    text: "Select a piece. G moves it; R rotates it. The handles and number fields work too.",
+    text: "G moves linked pieces together; R rotates them. Detach a piece to move it alone. Turn Snap off for precise placement.",
     action: "Try a turn",
     kind: "transform",
   },
