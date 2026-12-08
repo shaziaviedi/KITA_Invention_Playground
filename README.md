@@ -66,10 +66,11 @@ Selection, pending placement, camera state, view, and up to 30 undo snapshots ar
 src/
   pages/                   HomePage, BuildPage, TestPage
   components/
-    home/                  Landing-page showcase controls, loading/error states, section reveals
+    home/                  Scroll progress, SVG drawings, accessible scene interactions
     ui/                    Library, inspector, guide, reflections, onboarding, controls/dialogs
     scene/                 R3F scenes, editable parts, socket markers, visual models
       course/              Reusable world geometry, shared GPU assets, static atmosphere, camera controls
+      home/                One shared scene, DOM-aligned compositions, reused course/part models
   learning/                Pure observation, comparison, and optional guide rules
   parts/catalog.ts         Shared typed part definitions and physical/functional metadata
   editor/
@@ -93,7 +94,7 @@ src/
     palette.ts             One color source shared by CSS variables and Three.js
     tokens.css             Semantic dark theme, typography, spacing, borders, breakpoints
     global.css             Shared dark UI, modals, and course-preview styles
-    home.css               Compact homepage composition and responsive layout
+    home.css               Immersive homepage composition and responsive layout
     editor.css             Parts library, construction workspace, and inspector styles
   utils/                   Validated invention-library migration and test/reflection persistence
   App.tsx                  View navigation, lazy views, page title/focus updates
@@ -104,11 +105,11 @@ Tests sit beside the editor, store, storage, course geometry, and camera code. N
 
 ## Interface design
 
-The homepage introduces KITA as a publicly supported invention-learning network for ages 11–14. A compact mission-led hero sits beside Treasure Voyage, with working entries into the existing builder. The short Imagine/Build/Test/Improve cycle leads into “Beyond the screen”: plain-text descriptions of shared kits, hubs, local support, and open-source learning. These wider resources do not expose hardware integration, public-sharing controls, or mentorship booking on this website. Homepage styles live in `home.css`; the miniature camera fits its responsive canvas.
+The homepage introduces KITA as a publicly supported invention-learning network for ages 11–14. Oversized KITA lettering shares the opening with loose modular pieces. Treasure Voyage combines large typography with the existing islands, docks, rocks, flag, and treasure. Four substantial Imagine/Build/Test/Improve moments pair progressively drawn SVG paths with changing modular compositions. “Beyond the screen” connects tools, people, and knowledge spatially, followed by a final entry into the builder. The wider network describes the project’s intended ecosystem; this website does not provide kit ordering, public sharing, or mentor booking.
 
-The landing-page showcase reuses the course islands, docks, rock, pirate flag, treasure, and modular parts rather than maintaining separate island models. Mouse movement gently shifts the view; clicking the chest or using **Turn treasure** rotates it with a short hop. **Another angle** provides a keyboard-accessible perspective change. These are decorative preview interactions, not a simulation or a suggested assembled invention. A brief two-line title entrance and one-time section reveals stay exclusive to the homepage, using the display typeface and local compass art.
+One lazy-loaded transparent canvas and one orthographic scene serve the entire homepage. DOM art slots supply viewport bounds; each composition maps into the same camera’s coordinates. Scroll measurements and SVG dash offsets update in one requestAnimationFrame callback, without React state updates on every scroll or frame. Path length and staggered stroke progress produce reversible drawing, rather than fade-only reveals. Pieces assemble, travel, and rearrange with scroll; this is illustration, not vehicle physics or a suggested finished invention. Mouse movement adds a small spatial response. The chest and the keyboard-accessible **Turn the treasure** button share the same quarter-turn action.
 
-The 3D preview is lazy-loaded when it enters the viewport. It uses preview resolution without shadows, shared geometry/material caches, a coarse static ocean, and no physics engine. Animation stops offscreen and in hidden tabs. Reduced-motion mode renders on demand, removes ambient movement and pointer drift, and applies requested treasure/camera changes instantly. Loading and WebGL/import failures keep the real builder actions available; unavailable preview controls are disabled.
+The scene reuses the course models and shared part/material caches, caps pixel ratio at 1.25, and omits shadows, water simulation, and postprocessing. Only visible compositions animate; hidden tabs stop continuous rendering. Reduced-motion mode completes the drawings, freezes decorative movement and assembly states, and applies requested chest turns immediately. Local SVG artwork stays visible until the first 3D frame. Import/WebGL errors retain that artwork and all real builder actions while disabling the unavailable chest control. Homepage CSS, scroll logic, and rendering remain separate from the builder, testing environment, and project persistence.
 
 The interface uses solid dark surfaces and the KITA palette. Bricolage Grotesque Bold gives major headings and the wordmark a distinctive, readable shape; body copy, controls, and inspector labels keep the established system sans-serif stack. A single 47 KB WOFF2 is served locally with `font-display: swap`, with its source and OFL license in `public/fonts/`. Headings have no negative letter spacing. The uppercase KITA wordmark pairs with an original yellow SVG mark built from modular corners around a diamond. The same mark serves as the favicon. Spacing and alignment group related controls; selected states and field focus use Honeycomb. Headings use sentence case and normal letter spacing. The homepage, builder, course preview, library, and dialogs avoid decorative pills, eyebrows, gradients, textures, excessive borders, and repeated copy.
 
