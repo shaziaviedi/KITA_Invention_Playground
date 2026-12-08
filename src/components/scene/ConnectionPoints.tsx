@@ -1,3 +1,5 @@
+import { Billboard } from "@react-three/drei";
+import { socketsCompatible, endpointKey } from "../../editor/assembly";
 import { useProjectStore } from "../../state/useProjectStore";
 import { getPartDefinition } from "../../parts/catalog";
 import { palette } from "../../styles/palette";
@@ -8,10 +10,9 @@ export function ConnectionPoints({ part }: { part: InventionPart }) {
   const pending = useProjectStore((s) => s.placementKind);
   const targets = useProjectStore((s) => s.placementTargets);
   const attach = useProjectStore((s) => s.placeAtSocket);
-  const selected = useProjectStore((s) => s.selectedId === part.id);
-  if (!selected && !pending) return null;
-  const sourceTypes =
-    pending && getPartDefinition(pending).sockets.map((s) => s.kind);
+  const active = useProjectStore((s) => s.placementFeedback?.target);
+  if (!pending) return null;
+  const sources = getPartDefinition(pending).sockets;
   return (
     <group>
       {getPartDefinition(part.kind).sockets.map((socket) => {
@@ -20,41 +21,76 @@ export function ConnectionPoints({ part }: { part: InventionPart }) {
             (e) => e.partId === part.id && e.socketId === socket.id,
           ),
         );
-        const compatible =
-          !pending || (sourceTypes && sourceTypes.includes(socket.kind));
-        if (
-          pending &&
-          !targets.some(
-            (target) =>
-              target.partId === part.id && target.socketId === socket.id,
-          )
-        )
+        if (!sources.some((source) => socketsCompatible(source, socket)))
           return null;
+        const available = targets.some(
+          (target) =>
+            target.partId === part.id && target.socketId === socket.id,
+        );
+        const highlighted =
+          !!active &&
+          endpointKey(active) ===
+            endpointKey({ partId: part.id, socketId: socket.id });
         const color = occupied
           ? palette.success
-          : !compatible
-            ? palette.rock
+          : !available
+            ? palette.muted
             : socket.kind === "drive"
               ? palette.orchid
               : socket.kind === "cargo"
                 ? palette.violet
-                : palette.honeycomb;
+                : palette.cyan;
         return (
-          <mesh
+          <group
             key={socket.id}
             position={socket.position}
             userData={{ socketPoint: true }}
-            renderOrder={5}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (pending) attach({ partId: part.id, socketId: socket.id });
-            }}
           >
-            <sphereGeometry
-              args={[pending && compatible && !occupied ? 0.1 : 0.065, 12, 12]}
-            />
-            <meshBasicMaterial color={color} depthTest={false} />
-          </mesh>
+            <mesh raycast={() => null} renderOrder={5}>
+              <sphereGeometry args={[available ? 0.12 : 0.055, 12, 12]} />
+              <meshBasicMaterial color={color} depthTest={false} />
+            </mesh>
+            <Billboard>
+              <mesh raycast={() => null} renderOrder={6}>
+                <ringGeometry
+                  args={
+                    highlighted
+                      ? [0.22, 0.27, 24]
+                      : available
+                        ? [0.17, 0.2, 24]
+                        : [0.075, 0.1, 16]
+                  }
+                />
+                <meshBasicMaterial
+                  color={
+                    highlighted
+                      ? palette.turquoise
+                      : available
+                        ? palette.cyan
+                        : palette.muted
+                  }
+                  depthTest={false}
+                />
+              </mesh>
+            </Billboard>
+            {available && !occupied && (
+              <mesh
+                userData={{ socketPoint: true }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (
+                    event.delta <= 4 &&
+                    !useProjectStore.getState().libraryDragging
+                  )
+                    attach({ partId: part.id, socketId: socket.id });
+                }}
+                renderOrder={4}
+              >
+                <sphereGeometry args={[0.32, 12, 12]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+            )}
+          </group>
         );
       })}
     </group>

@@ -59,7 +59,8 @@ export function PlacementBar() {
         </button>
       </div>
       <p>
-        Bring it near a matching socket to snap. Green fits; rose needs more space.
+        Bring it near a matching socket to snap. Turquoise fits; peach needs
+        more space.
       </p>
     </div>
   );

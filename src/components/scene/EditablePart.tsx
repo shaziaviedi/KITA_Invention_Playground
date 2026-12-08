@@ -3,6 +3,7 @@ import { TransformControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
 import type { Group } from "three";
+import { SelectionOutline } from "./SelectionOutline";
 import { PartMesh } from "./PartMesh";
 import { ConnectionPoints } from "./ConnectionPoints";
 import { useProjectStore } from "../../state/useProjectStore";
@@ -80,6 +81,7 @@ export const EditablePart = memo(function EditablePart({
           selected={selected}
           invalid={invalid}
         />
+        {selected && !pending && <SelectionOutline kind={part.kind} />}
         <ConnectionPoints part={part} />
       </group>
       {selected &&
@@ -92,6 +94,7 @@ export const EditablePart = memo(function EditablePart({
               key={`snap-${p.id}`}
               position={p.position}
               rotation={p.rotation}
+              raycast={() => null}
             >
               <PartMesh kind={p.kind} color={palette.success} opacity={0.35} />
             </group>

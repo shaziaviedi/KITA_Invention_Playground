@@ -8,14 +8,21 @@
 
 :root {
   color-scheme: dark;
-  --background: var(--night, #111827);
-  --surface: var(--navy, #19243a);
-  --surface-raised: var(--slate, #26334c);
+  --background: var(--night, #16243b);
+  --surface: var(--navy, #233650);
+  --surface-raised: var(--slate, #30465f);
   --ink: var(--off-white);
+  --interactive: var(--cyan);
+  --interactive-hover: var(--turquoise);
+  --selection: var(--turquoise);
+  --on-accent: var(--night);
+  --action: var(--honeycomb);
+  --action-hover: var(--peach);
+  --feedback: var(--peach);
   --font-body: "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.5rem;

@@ -9,7 +9,7 @@ const steps = [
   },
   {
     title: "Make a connection",
-    text: "Matching sockets join pieces. Gold joins structure, rose links power, and violet secures cargo.",
+    text: "Matching sockets join pieces. Cyan joins structure, rose links power, and violet secures cargo.",
     action: "Try connecting",
     kind: "connect",
   },
@@ -65,13 +65,13 @@ function Demo({
               height="72"
               rx="4"
               fill="var(--surface-raised)"
-              stroke={active ? "var(--honeycomb)" : "none"}
+              stroke={active ? "var(--selection)" : "none"}
               strokeWidth="3"
             />
             <rect x="40" y="66" width="36" height="36" fill="var(--jade)" />
             <path
               d="M130 84h60m-12-12 12 12-12 12"
-              stroke="var(--honeycomb)"
+              stroke="var(--interactive)"
               strokeWidth="3"
               fill="none"
             />
@@ -97,19 +97,19 @@ function Demo({
                 cx="212"
                 cy="93"
                 r="7"
-                fill={active ? "var(--jade)" : "var(--honeycomb)"}
+                fill={active ? "var(--selection)" : "var(--interactive)"}
               />
             </g>
             <circle
               cx="164"
               cy="93"
               r="7"
-              fill={active ? "var(--jade)" : "var(--honeycomb)"}
+              fill={active ? "var(--selection)" : "var(--interactive)"}
             />
             {!active && (
               <path
                 d="M176 93h24"
-                stroke="var(--honeycomb)"
+                stroke="var(--interactive)"
                 strokeWidth="3"
                 strokeDasharray="4 5"
               />
@@ -120,7 +120,7 @@ function Demo({
           <>
             <path
               d="M96 133V52m-10 12 10-12 10 12M96 133h90m-12-10 12 10-12 10"
-              stroke="var(--honeycomb)"
+              stroke="var(--interactive)"
               strokeWidth="3"
               fill="none"
             />
@@ -139,7 +139,7 @@ function Demo({
             </g>
             <path
               d="M287 45q39 23 18 60m0-16v16h16"
-              stroke="var(--honeycomb)"
+              stroke="var(--interactive)"
               strokeWidth="3"
               fill="none"
             />
@@ -171,7 +171,7 @@ function Demo({
             <path
               d="M70 120V45h48v40H70M330 120V45h-48v40h48"
               fill="var(--jade)"
-              stroke="var(--honeycomb)"
+              stroke="var(--interactive)"
               strokeWidth="3"
             />
             <path d="m183 62 45 28-45 28Z" fill="var(--honeycomb)" />
@@ -204,7 +204,7 @@ function Demo({
             <rect x="112" y="62" width="50" height="60" fill="var(--peach)" />
             <path
               d="M180 94h40m-10-10 10 10-10 10"
-              stroke="var(--honeycomb)"
+              stroke="var(--interactive)"
               strokeWidth="3"
               fill="none"
             />

@@ -1,6 +1,16 @@
 import { Onboarding } from "../components/ui/Onboarding";
 import { useState } from "react";
-import { Move, Magnet, RotateCw, Trash2, Maximize, Copy } from "lucide-react";
+import {
+  Move,
+  Magnet,
+  RotateCw,
+  Trash2,
+  Maximize,
+  Copy,
+  Link2,
+  AlertTriangle,
+  MousePointer2,
+} from "lucide-react";
 import { WorkspaceHeader } from "../components/ui/WorkspaceHeader";
 import { PartsLibrary } from "../components/ui/PartsLibrary";
 import { TestPanel } from "../components/ui/TestPanel";
@@ -26,21 +36,24 @@ export function BuildPage() {
         <PartsLibrary />
         <section className="build-workspace" aria-label="Invention workspace">
           <div className="workspace-toolbar">
+            <h2 className="workspace-title">Build</h2>
             <div className="tool-group">
-              <IconButton
-                label="Move selected piece (G)"
-                active={store.mode === "translate"}
+              <button
+                className="icon-button edit-mode-button"
+                title="Move selected piece (G)"
+                aria-pressed={store.mode === "translate"}
                 onClick={() => store.setMode("translate")}
               >
-                <Move size={18} />
-              </IconButton>
-              <IconButton
-                label="Rotate selected piece (R)"
-                active={store.mode === "rotate"}
+                <Move size={18} /> Move
+              </button>
+              <button
+                className="icon-button edit-mode-button"
+                title="Rotate selected piece (R)"
+                aria-pressed={store.mode === "rotate"}
                 onClick={() => store.setMode("rotate")}
               >
-                <RotateCw size={18} />
-              </IconButton>
+                <RotateCw size={18} /> Turn
+              </button>
               <button
                 className="snap-toggle"
                 aria-pressed={store.autoSnap}
@@ -76,16 +89,35 @@ export function BuildPage() {
               >
                 <Maximize size={17} />
               </IconButton>
-              <CameraHelp />
+              <CameraHelp placing={!!store.placementKind} />
             </div>
           </div>
           <PlacementBar />
-          <div className="build-canvas">
+          <div
+            className="build-canvas"
+            data-placement={store.placementFeedback?.state}
+            data-dragging={store.libraryDragging || undefined}
+          >
             <BuildScene key={resetKey} />
+            {store.placementKind && (
+              <p className="workspace-drop-status" role="status">
+                {store.placementFeedback?.state === "invalid" ? (
+                  <AlertTriangle size={18} />
+                ) : store.placementFeedback?.state === "snapped" ? (
+                  <Link2 size={18} />
+                ) : (
+                  <MousePointer2 size={18} />
+                )}
+                {store.placementFeedback?.message ??
+                  (store.libraryDragging
+                    ? "Drop your piece in Build"
+                    : "Move into Build to preview · Esc cancels")}
+              </p>
+            )}
             {!store.project.parts.length && !store.placementKind && (
               <div className="workspace-empty">
                 <h2>What will you make?</h2>
-                <p>Choose a piece from the library</p>
+                <p>Drag a piece here, or choose one from Parts</p>
                 <button
                   className="text-button"
                   onClick={() => setIntroOpen(true)}
@@ -104,7 +136,7 @@ export function BuildPage() {
           <div className="editor-feedback" role="status" aria-live="polite">
             {store.editorMessage ||
               (store.project.parts.length
-                ? "Gold joins pieces · Rose links power · Violet locks cargo"
+                ? "Cyan joins pieces · Rose links power · Violet locks cargo"
                 : "")}
           </div>
           <PartInspector />

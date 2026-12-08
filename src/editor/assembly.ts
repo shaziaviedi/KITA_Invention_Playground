@@ -192,6 +192,7 @@ export interface PlacementResult {
   connections: PartConnection[];
   error: string | null;
   snapped: boolean;
+  target?: SocketEndpoint;
   assembly?: Assembly;
 }
 export function resolvePlacement(
@@ -365,6 +366,7 @@ function fitSocket(
     error,
     connections,
     snapped: !error,
+    target: error ? undefined : endpoint,
     assembly: { parts, connections },
   };
 }

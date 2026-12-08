@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Anchor, Plus, Search } from "lucide-react";
 import { PARTS } from "../../parts/catalog";
 import type { PartCategory } from "../../state/types";
@@ -14,10 +14,26 @@ const categories: PartCategory[] = [
   "Shapes",
 ];
 export function PartsLibrary() {
+  const gesture = useRef<{
+    x: number;
+    y: number;
+    pointerId: number;
+    active: boolean;
+  } | null>(null);
+  const suppressClick = useRef(false);
+  const dragGhost = useRef<HTMLDivElement>(null);
+  const cursor = useRef({ x: 0, y: 0 });
   const [category, setCategory] = useState<PartCategory>("All parts");
   const [query, setQuery] = useState("");
   const beginPlacement = useProjectStore((s) => s.beginPlacement);
   const pending = useProjectStore((s) => s.placementKind);
+  const dragging = useProjectStore((s) => s.libraryDragging);
+  const hasPreview = useProjectStore((s) => !!s.placementFeedback);
+  useEffect(() => {
+    if (dragGhost.current)
+      dragGhost.current.style.transform = `translate(${cursor.current.x - 44}px, ${cursor.current.y - 32}px)`;
+  }, [dragging, hasPreview]);
+  const endLibraryDrag = useProjectStore((s) => s.endLibraryDrag);
   const count = useProjectStore((s) => s.project.parts.length);
   const filtered = PARTS.filter(
     (part) =>
@@ -31,6 +47,7 @@ export function PartsLibrary() {
       <h2 id="parts-heading">
         <Anchor size={20} aria-hidden="true" /> Parts
       </h2>
+      <p className="library-intro">Drag a piece into Build, or choose one</p>
       <div className="search-field">
         <Search size={16} />
         <input
@@ -52,20 +69,70 @@ export function PartsLibrary() {
           ))}
         </select>
       </label>
+      {dragging && pending && !hasPreview && (
+        <div
+          className="library-drag-preview"
+          ref={dragGhost}
+          aria-hidden="true"
+        >
+          <PartThumbnail kind={pending} />
+        </div>
+      )}
       <div className="part-grid">
         {filtered.map((part) => (
           <button
             className={`part-card ${pending === part.kind ? "chosen" : ""}`}
             key={part.kind}
-            draggable={count < EDITOR.maxParts}
+            draggable={false}
             disabled={count >= EDITOR.maxParts}
-            onClick={() => beginPlacement(part.kind)}
+            onClick={(event) => {
+              if (suppressClick.current && event.detail > 0) {
+                suppressClick.current = false;
+                return;
+              }
+              beginPlacement(part.kind);
+            }}
             aria-label={`Choose ${part.name}`}
             aria-pressed={pending === part.kind}
-            onDragStart={(event) => {
-              event.dataTransfer.setData(EDITOR.dragMime, part.kind);
-              event.dataTransfer.effectAllowed = "copy";
-              beginPlacement(part.kind);
+            onPointerDown={(event) => {
+              if (event.pointerType !== "mouse" || event.button !== 0) return;
+              suppressClick.current = false;
+              gesture.current = {
+                x: event.clientX,
+                y: event.clientY,
+                pointerId: event.pointerId,
+                active: false,
+              };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              cursor.current = { x: event.clientX, y: event.clientY };
+              if (dragGhost.current)
+                dragGhost.current.style.transform = `translate(${event.clientX - 44}px, ${event.clientY - 32}px)`;
+              const current = gesture.current;
+              if (!current || current.pointerId !== event.pointerId) return;
+              if (
+                !current.active &&
+                Math.hypot(
+                  event.clientX - current.x,
+                  event.clientY - current.y,
+                ) >= EDITOR.dragThreshold
+              ) {
+                current.active = true;
+                suppressClick.current = true;
+                beginPlacement(part.kind, true);
+              }
+            }}
+            onPointerUp={() => {
+              gesture.current = null;
+            }}
+            onPointerCancel={() => {
+              gesture.current = null;
+              endLibraryDrag();
+            }}
+            onLostPointerCapture={() => {
+              if (gesture.current?.active) endLibraryDrag();
+              gesture.current = null;
             }}
           >
             <PartThumbnail kind={part.kind} />

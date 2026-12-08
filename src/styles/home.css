@@ -121,7 +121,7 @@
 }
 .home-adventure h2 span {
   margin-left: 1.1em;
-  color: var(--peach);
+  color: var(--honeycomb);
 }
 .adventure-copy {
   position: relative;
@@ -154,7 +154,7 @@
   width: 100%;
   inset: 0;
   height: 100%;
-  stroke: var(--jade);
+  stroke: var(--cyan);
   stroke-width: 3.5;
   z-index: 0;
   pointer-events: none;
@@ -171,11 +171,8 @@
   background: none;
   padding: 0;
   border-radius: 4px;
-  cursor: grab;
+  cursor: pointer;
   touch-action: pan-y;
-}
-.home-treasure-target:active {
-  cursor: grabbing;
 }
 .adventure-unavailable {
   grid-column: 1 / -1;
@@ -201,8 +198,8 @@
   z-index: 3;
   grid-column: 1 / 8;
   grid-row: 1;
-  align-self: start;
-  padding: 44px 0 0 3%;
+  align-self: center;
+  padding: 0 0 0 3%;
 }
 .moment-copy h2 {
   font-size: clamp(64px, 7.8vw, 108px);
@@ -246,6 +243,12 @@
 }
 .moment-improve {
   color: var(--peach);
+}
+.drawing-test {
+  color: var(--cyan);
+}
+.home-page :focus-visible {
+  outline-color: var(--honeycomb);
 }
 .moment-build .moment-copy,
 .moment-improve .moment-copy {
@@ -382,6 +385,7 @@
   pointer-events: none;
 }
 .home-art-fallback .nautical-art {
+  background: var(--honeycomb);
   width: 100px;
   height: 100px;
 }
@@ -425,7 +429,7 @@
     margin: 72px -15px 0 0;
   }
   .opening-copy {
-    max-width: 34ch;
+    max-width: 28ch;
   }
   .adventure-world {
     margin-right: -20px;
@@ -437,9 +441,6 @@
   }
   .moment-visual {
     height: 300px;
-  }
-  .moment-copy {
-    padding-top: 28px;
   }
   .moment-copy h2 {
     font-size: clamp(62px, 8vw, 80px);

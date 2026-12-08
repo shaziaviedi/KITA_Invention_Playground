@@ -39,7 +39,7 @@ export function PartMesh({
       emissive: invalid
         ? palette.danger
         : selected
-          ? palette.honeycomb
+          ? palette.cyan
           : palette.black,
       emissiveIntensity: invalid ? 0.25 : selected ? 0.08 : 0,
     });

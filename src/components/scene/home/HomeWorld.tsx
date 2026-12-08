@@ -218,7 +218,7 @@ function WorldMoment({
               pieces
             ) : id === "test" ? (
               <>
-                <group ref={first} scale={0.75}>
+                <group ref={first} scale={0.95}>
                   <IdeaPieces />
                 </group>
                 <group position={[1.4, -0.8, -1]} rotation={[0.3, 0.5, 0]}>
@@ -296,7 +296,6 @@ export function HomeWorld({
                   motion={motion}
                   reduced={reduced}
                   turns={turns}
-                  onTurn={onTurn}
                 />
               ))}
             </CourseAssets>

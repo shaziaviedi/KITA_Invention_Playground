@@ -188,3 +188,34 @@ it("rejects two power outputs or two cargo holders as functional socket pairs", 
     ).error,
   ).toBeTruthy();
 });
+
+it.each([
+  ["beam", "platform", "top"],
+  ["buoyant-block", "beam", "right"],
+  ["cargo-holder", "platform", "top"],
+] as const)(
+  "automatically fits %s to a rotated %s without manual alignment",
+  (kind, support, socketId) => {
+    const base = part(support, [1, 4, -1], [0.3, 0.6, -0.2]);
+    const socket = getPartDefinition(support).sockets.find(
+      (s) => s.id === socketId,
+    )!;
+    const target = worldSocket(base, socket);
+    const position = target.position
+      .clone()
+      .addScaledVector(target.normal, 0.4)
+      .toArray() as Vec3;
+    const result = resolvePlacement(part(kind, position), {
+      parts: [base],
+      connections: [],
+    });
+    expect(result.error).toBeNull();
+    expect(result.snapped).toBe(true);
+    expect(result.connections.length).toBeGreaterThan(0);
+    expect(
+      result.connections.every((c) =>
+        connectionIsValid(c, result.assembly!.parts),
+      ),
+    ).toBe(true);
+  },
+);

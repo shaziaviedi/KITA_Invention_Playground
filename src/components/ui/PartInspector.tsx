@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link2, Unlink, Zap } from "lucide-react";
+import { Link2, Unlink, Zap, RotateCw, X } from "lucide-react";
 import { getPartDefinition, METERS_PER_UNIT } from "../../parts/catalog";
 import { useProjectStore } from "../../state/useProjectStore";
 import { poweredPropeller } from "../../editor/assembly";
@@ -51,6 +51,7 @@ function TransformField({
 export function PartInspector() {
   const project = useProjectStore((s) => s.project);
   const selectedId = useProjectStore((s) => s.selectedId);
+  const mode = useProjectStore((s) => s.mode);
   const select = useProjectStore((s) => s.select);
   const update = useProjectStore((s) => s.updatePart);
   const setProperties = useProjectStore((s) => s.setProperties);
@@ -91,36 +92,60 @@ export function PartInspector() {
       </div>
       {part && definition && (
         <>
-          <div className="inspector-transforms">
-            {(["position", "rotation"] as const).map((field) => (
-              <fieldset key={field}>
-                <legend>
-                  {field === "position"
-                    ? "Position · 10 cm units"
-                    : "Rotation · degrees"}
-                </legend>
-                {["X", "Y", "Z"].map((axis, i) => (
-                  <label key={axis}>
-                    {axis}
-                    <TransformField
-                      key={`${part.id}-${field}-${axis}`}
-                      label={`${axis} ${field}${field === "rotation" ? " in degrees" : ""}`}
-                      value={
-                        field === "rotation"
-                          ? (part.rotation[i] * 180) / Math.PI
-                          : part.position[i]
-                      }
-                      step={field === "rotation" ? 15 : 0.25}
-                      onCommit={(value) => transform(field, i, value)}
-                    />
-                  </label>
-                ))}
-              </fieldset>
-            ))}
+          <div className="selected-piece-actions">
+            <button
+              className="button button-outline"
+              onClick={() =>
+                update(part.id, {
+                  rotation: [
+                    part.rotation[0],
+                    part.rotation[1] + Math.PI / 2,
+                    part.rotation[2],
+                  ],
+                })
+              }
+            >
+              <RotateCw size={16} /> Turn 90°
+            </button>
+            <button className="text-button" onClick={() => select(null)}>
+              <X size={16} /> Deselect
+            </button>
           </div>
           <p className="settings-note">
-            Linked pieces move together. Detach to move one piece.
+            {mode === "rotate"
+              ? "Drag a ring to turn linked pieces together"
+              : "Drag an arrow to move linked pieces together"}
           </p>
+          <details className="transform-details">
+            <summary>Fine adjustments</summary>
+            <div className="inspector-transforms">
+              {(["position", "rotation"] as const).map((field) => (
+                <fieldset key={field}>
+                  <legend>
+                    {field === "position"
+                      ? "Position · 10 cm units"
+                      : "Rotation · degrees"}
+                  </legend>
+                  {["X", "Y", "Z"].map((axis, i) => (
+                    <label key={axis}>
+                      {axis}
+                      <TransformField
+                        key={`${part.id}-${field}-${axis}`}
+                        label={`${axis} ${field}${field === "rotation" ? " in degrees" : ""}`}
+                        value={
+                          field === "rotation"
+                            ? (part.rotation[i] * 180) / Math.PI
+                            : part.position[i]
+                        }
+                        step={field === "rotation" ? 15 : 0.25}
+                        onCommit={(value) => transform(field, i, value)}
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
+            </div>
+          </details>
           <div className="connection-summary">
             <span>
               <Link2 size={15} />

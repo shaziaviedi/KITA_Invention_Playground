@@ -9,6 +9,7 @@ import { palette } from "../../styles/palette";
 
 function BuildContents() {
   const parts = useProjectStore((s) => s.project.parts);
+  const pending = useProjectStore((s) => s.placementKind);
   const { preview, onPlacementPoint } = usePartPlacement();
   return (
     <>
@@ -29,10 +30,10 @@ function BuildContents() {
         rotation={[-Math.PI / 2, 0, 0]}
         receiveShadow
         onPointerMove={(event) => {
-          if (preview) onPlacementPoint(event, false);
+          if (pending) onPlacementPoint(event, false);
         }}
         onClick={(event) => {
-          if (preview && event.delta < 4) {
+          if (pending && event.delta < 4) {
             event.stopPropagation();
             onPlacementPoint(event, true);
           }
@@ -91,6 +92,7 @@ function BuildContents() {
       )}
       <OrbitControls
         makeDefault
+        enabled={!pending}
         minZoom={18}
         maxZoom={100}
         minPolarAngle={0.1}

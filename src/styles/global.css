@@ -38,7 +38,7 @@ a {
   text-decoration: none;
 }
 :focus-visible {
-  outline: 2px solid var(--honeycomb);
+  outline: 2px solid var(--interactive);
 }
 button:disabled {
   background: var(--surface-raised);
@@ -46,7 +46,11 @@ button:disabled {
 }
 input,
 select {
-  accent-color: var(--honeycomb);
+  accent-color: var(--selection);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 h1,
 h2,
@@ -78,7 +82,7 @@ main:focus {
   top: -100px;
   left: 20px;
   z-index: 100;
-  background: var(--honeycomb);
+  background: var(--interactive);
   color: var(--night);
   padding: 12px 20px;
 }
@@ -98,18 +102,19 @@ main:focus {
   transition: background 150ms;
 }
 .button-primary {
-  background: var(--honeycomb);
-  color: var(--night);
+  background: var(--action);
+  color: var(--on-accent);
 }
 .button-primary:not(:disabled):hover {
-  background: var(--peach);
+  background: var(--action-hover);
 }
 .button-outline {
   background: var(--surface-raised);
   color: var(--ink);
 }
 .button-outline:not(:disabled):hover {
-  background: var(--lazuli);
+  color: var(--interactive);
+  box-shadow: inset 0 -2px var(--interactive);
 }
 .icon-button {
   display: inline-flex;
@@ -125,15 +130,16 @@ main:focus {
   background: var(--surface-raised);
 }
 .icon-button.active {
-  background: var(--honeycomb);
-  color: var(--night);
+  background: var(--selection);
+  color: var(--on-accent);
+  box-shadow: inset 0 -3px var(--on-accent);
 }
 .icon-button:disabled {
   background: transparent;
-  color: var(--slate);
+  color: var(--muted);
 }
 .workspace-header .icon-button:disabled {
-  color: var(--jade);
+  color: var(--muted);
 }
 .text-button {
   display: inline-flex;
@@ -146,8 +152,8 @@ main:focus {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.text-button:hover {
-  color: var(--honeycomb);
+.text-button:not(:disabled):hover {
+  color: var(--interactive-hover);
 }
 .text-button:disabled {
   background: transparent;
@@ -196,7 +202,12 @@ main:focus {
   gap: 24px;
   padding: 16px 24px;
   min-height: 80px;
-  background: var(--lazuli);
+  background: var(--surface);
+}
+.workspace-page h1,
+.workspace-page h2 {
+  font-family: var(--font-body);
+  font-weight: 650;
 }
 .workspace-header .brand-word {
   font-size: 34px;
@@ -212,7 +223,7 @@ main:focus {
 }
 .project-heading > span,
 .project-heading > h1 {
-  font-size: var(--text-lg);
+  font-size: 20px;
 }
 .project-name {
   display: flex;
@@ -244,7 +255,7 @@ main:focus {
   margin-right: 10px;
 }
 .save-status svg {
-  color: var(--honeycomb);
+  color: var(--selection);
 }
 .save-error,
 .save-error svg {
@@ -306,8 +317,8 @@ main:focus {
 }
 .storage-warning {
   padding: 12px 26px;
-  background: var(--dark-oak);
-  color: var(--honeycomb);
+  background: var(--surface);
+  color: var(--feedback);
   font-size: var(--text-sm);
 }
 .testing-layout {
@@ -376,7 +387,7 @@ main:focus {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  color: var(--honeycomb);
+  color: var(--interactive);
 }
 .modal {
   color: var(--ink);
@@ -477,7 +488,7 @@ main:focus {
     font-size: 37px;
   }
   .brand-tagline {
-    font-size: 0.625rem;
+    font-size: var(--text-xs);
   }
   .workspace-header {
     padding: 14px 16px 10px;
@@ -561,8 +572,8 @@ main:focus {
   font-size: var(--text-sm);
 }
 .course-camera-controls button[aria-pressed="true"] {
-  color: var(--honeycomb);
-  box-shadow: inset 0 -2px var(--honeycomb);
+  color: var(--interactive);
+  box-shadow: inset 0 -2px var(--interactive);
 }
 .course-camera-controls button:hover {
   color: var(--ink);
@@ -620,7 +631,7 @@ main:focus {
 .voyage-status progress {
   width: 100%;
   height: 8px;
-  accent-color: var(--honeycomb);
+  accent-color: var(--selection);
 }
 .voyage-controls {
   display: grid;
@@ -642,11 +653,14 @@ main:focus {
   user-select: none;
 }
 .voyage-controls button[aria-pressed="true"] {
-  background: var(--honeycomb);
-  color: var(--dark-oak);
+  background: var(--selection);
+  color: var(--on-accent);
+  box-shadow: inset 0 -3px var(--on-accent);
 }
 .voyage-controls button:disabled {
-  opacity: 0.45;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: none;
 }
 .drive-forward {
   grid-column: 2;
@@ -706,7 +720,7 @@ main:focus {
   padding: 9px 5px;
 }
 .inventions-button:hover {
-  color: var(--honeycomb);
+  color: var(--interactive-hover);
 }
 .workspace-empty .text-button {
   pointer-events: auto;
@@ -780,7 +794,7 @@ main:focus {
 .reflection-editor summary,
 .intro-shortcuts summary {
   cursor: pointer;
-  color: var(--honeycomb);
+  color: var(--interactive);
   width: fit-content;
 }
 .inventor-guide summary:hover,
@@ -801,8 +815,8 @@ main:focus {
   color: var(--muted);
 }
 .guide-levels button[aria-pressed="true"] {
-  color: var(--honeycomb);
-  box-shadow: inset 0 -2px var(--honeycomb);
+  color: var(--interactive);
+  box-shadow: inset 0 -2px var(--interactive);
 }
 .reflection-editor label {
   display: block;
@@ -891,10 +905,11 @@ main:focus {
   width: 26px;
   height: 26px;
   flex-shrink: 0;
-  background: var(--honeycomb);
+  background: var(--interactive);
   mask: var(--nautical-image) center / contain no-repeat;
 }
 .nautical-chest {
+  background: var(--action);
   --nautical-image: url("/assets/pirate/chest.png");
 }
 .nautical-compass {
@@ -920,7 +935,7 @@ main:focus {
   gap: 10px;
 }
 .parts-library > h2 svg {
-  color: var(--honeycomb);
+  color: var(--selection);
 }
 @media (max-width: 640px) {
   .project-heading .nautical-art {
@@ -1061,4 +1076,9 @@ main:focus {
   .modal {
     padding: 20px;
   }
+}
+
+.modal [role="alert"],
+.voyage-panel > [role="alert"] {
+  color: var(--feedback);
 }

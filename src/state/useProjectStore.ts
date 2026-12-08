@@ -7,6 +7,7 @@ import type {
   PartKind,
   PartProperties,
   Project,
+  PlacementFeedback,
   SocketEndpoint,
   Vec3,
   View,
@@ -29,6 +30,7 @@ import {
 import { resolveConnectedTransform } from "../editor/connectedTransforms";
 import { EDITOR } from "../editor/config";
 
+const idlePlacement = { libraryDragging: false, placementFeedback: null };
 const loaded = loadProject();
 const freshProject = (): Project => ({
   schemaVersion: 2,
@@ -72,6 +74,11 @@ interface ProjectStore {
   refreshInventions: () => void;
   reflect: (id: string, reflection: Reflection) => boolean;
   recordTest: (record: TestRecord) => void;
+  libraryDragging: boolean;
+  placementFeedback: PlacementFeedback | null;
+  previewPlacement: (feedback: PlacementFeedback | null) => void;
+  endLibraryDrag: () => void;
+  rejectDrop: (message: string) => void;
   placementKind: PartKind | null;
   placementTargets: SocketEndpoint[];
   placementRotation: Vec3;
@@ -82,10 +89,15 @@ interface ProjectStore {
   select: (id: string | null) => void;
   setMode: (mode: "translate" | "rotate") => void;
   rename: (name: string) => void;
-  beginPlacement: (kind: PartKind | null) => void;
+  beginPlacement: (kind: PartKind | null, dragging?: boolean) => void;
   rotatePlacement: () => void;
   addPart: (kind: PartKind) => boolean;
-  placePart: (kind: PartKind, position: Vec3, rotation?: Vec3) => boolean;
+  placePart: (
+    kind: PartKind,
+    position: Vec3,
+    rotation?: Vec3,
+    target?: SocketEndpoint,
+  ) => boolean;
   placeAtSocket: (endpoint: SocketEndpoint) => boolean;
   updatePart: (
     id: string,
@@ -143,6 +155,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
       past: [],
       future: [],
       selectedId: null,
+      ...idlePlacement,
       placementKind: null,
       placementTargets: [],
       mode: "translate",
@@ -203,6 +216,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     );
     set({
       selectedId: result.part.id,
+      ...idlePlacement,
       placementKind: null,
       placementTargets: [],
     });
@@ -236,6 +250,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
           ? [snapshot(state.project), ...state.future]
           : state.future.slice(1),
       selectedId: null,
+      ...idlePlacement,
       placementKind: null,
       placementTargets: [],
       editorMessage: direction === "undo" ? "Edit undone." : "Edit restored.",
@@ -318,16 +333,50 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
       );
       return true;
     },
+    ...idlePlacement,
     placementKind: null,
     placementTargets: [],
     placementRotation: [0, 0, 0],
     editorMessage: "",
     storageWarning: loaded.warning ?? null,
     saved: !!loaded.project,
+    previewPlacement: (placementFeedback) => {
+      if (
+        JSON.stringify(placementFeedback) !==
+        JSON.stringify(get().placementFeedback)
+      )
+        set({ placementFeedback });
+    },
+    endLibraryDrag: () => {
+      if (!get().libraryDragging) return;
+      set({
+        ...idlePlacement,
+        placementKind: null,
+        placementTargets: [],
+        editorMessage: "Drop inside the building area to add a piece.",
+      });
+    },
+    rejectDrop: (editorMessage) =>
+      set({
+        ...idlePlacement,
+        placementKind: null,
+        placementTargets: [],
+        editorMessage,
+      }),
     navigate: (view) =>
-      set({ view, placementKind: null, placementTargets: [] }),
+      set({
+        view,
+        ...idlePlacement,
+        placementKind: null,
+        placementTargets: [],
+      }),
     select: (selectedId) =>
-      set({ selectedId, placementKind: null, placementTargets: [] }),
+      set({
+        selectedId,
+        ...idlePlacement,
+        placementKind: null,
+        placementTargets: [],
+      }),
     setMode: (mode) => set({ mode }),
     rename: (name) =>
       set(
@@ -337,8 +386,10 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
           updatedAt: new Date().toISOString(),
         }),
       ),
-    beginPlacement: (kind) =>
+    beginPlacement: (kind, dragging = false) =>
       set({
+        ...idlePlacement,
+        libraryDragging: !!kind && dragging,
         placementKind: kind,
         placementTargets: kind
           ? validAttachmentTargets(createPart(kind), get().project)
@@ -346,7 +397,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
         placementRotation: [0, 0, 0],
         selectedId: null,
         editorMessage: kind
-          ? "Click the grid to place. Click a free socket to attach. Escape cancels."
+          ? "Move into Build. Click to place, or choose a connection. Escape cancels."
           : "Placement cancelled.",
       }),
     rotatePlacement: () => {
@@ -374,14 +425,20 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
       }
       return applyPlacement(result, true);
     },
-    placePart: (kind, position, rotation = get().placementRotation) => {
+    placePart: (kind, position, rotation = get().placementRotation, target) => {
       if (!canAdd()) return false;
       return applyPlacement(
-        resolvePlacement(
-          createPart(kind, position, rotation),
-          get().project,
-          get().autoSnap,
-        ),
+        target
+          ? alignToSocket(
+              createPart(kind, position, rotation),
+              get().project,
+              target,
+            )
+          : resolvePlacement(
+              createPart(kind, position, rotation),
+              get().project,
+              get().autoSnap,
+            ),
         true,
       );
     },
@@ -520,6 +577,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
         ],
         future: [],
         selectedId: null,
+        ...idlePlacement,
         placementKind: null,
         placementTargets: [],
         editorMessage:

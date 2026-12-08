@@ -8,5 +8,6 @@ export const EDITOR = {
   connectionTolerance: 0.015,
   contactInset: 0.001,
   rotationStep: Math.PI / 12,
-  dragMime: "application/x-kita-part",
+  dragThreshold: 6,
+  pointerSnapRadius: 32,
 } as const;

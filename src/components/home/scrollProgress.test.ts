@@ -20,4 +20,17 @@ describe("homepage scroll drawing", () => {
       expect(strokeProgress(1, index, 5)).toBe(1);
     }
   });
+  it("finishes the drawing while a short section is still comfortably in view", () => {
+    for (const [viewport, height] of [
+      [800, 400],
+      [568, 350],
+    ]) {
+      const progress = scrollProgress(viewport * 0.2, height, viewport);
+      expect(progress).toBe(1);
+      expect(strokeProgress(progress, 2, 3)).toBe(1);
+      expect(scrollProgress(viewport * 0.7, height, viewport)).toBeLessThan(
+        progress,
+      );
+    }
+  });
 });

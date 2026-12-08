@@ -204,3 +204,81 @@ it("lets the learner turn automatic snapping off for precise detached placement"
   expect(store.getState().project.connections).toEqual([]);
   expect(store.getState().project.parts[1].position[0]).toBe(2.1);
 });
+
+describe("previewed library placement", () => {
+  it("cancels an outside drop without adding a part, writing history, or leaving placement active", async () => {
+    const { useProjectStore: store } = await import("./useProjectStore");
+    const before = store.getState().project;
+    store.getState().beginPlacement("platform", true);
+    store.getState().endLibraryDrag();
+    expect(store.getState().project).toEqual(before);
+    expect(store.getState().past).toHaveLength(0);
+    expect(store.getState().placementKind).toBeNull();
+    expect(store.getState().libraryDragging).toBe(false);
+    expect(store.getState().editorMessage).toContain(
+      "inside the building area",
+    );
+  });
+  it("commits the indicated rotated motor socket and keeps it powered across undo, redo and reload", async () => {
+    const { useProjectStore: store, createPart } =
+      await import("./useProjectStore");
+    const { alignToSocket, poweredPropeller, connectionIsValid } =
+      await import("../editor/assembly");
+    store.getState().placePart("motor", [2, 3, 0], [0.4, 0.7, -0.3]);
+    const motor = store.getState().project.parts[0];
+    const target = { partId: motor.id, socketId: "drive" };
+    const expected = alignToSocket(
+      createPart("propeller"),
+      store.getState().project,
+      target,
+    );
+    store.getState().beginPlacement("propeller", true);
+    expect(
+      store.getState().placePart("propeller", [0, 0, 0], [0, 0, 0], target),
+    ).toBe(true);
+    const placed = store.getState().project.parts[1];
+    placed.position.forEach((n, i) =>
+      expect(n).toBeCloseTo(expected.part.position[i]),
+    );
+    placed.rotation.forEach((n, i) =>
+      expect(n).toBeCloseTo(expected.part.rotation[i]),
+    );
+    expect(poweredPropeller(placed.id, store.getState().project)?.id).toBe(
+      motor.id,
+    );
+    expect(store.getState().libraryDragging).toBe(false);
+    expect(store.getState().placementFeedback).toBeNull();
+    store.getState().undo();
+    expect(store.getState().project.connections).toHaveLength(0);
+    store.getState().redo();
+    expect(
+      store
+        .getState()
+        .project.connections.every((c) =>
+          connectionIsValid(c, store.getState().project.parts),
+        ),
+    ).toBe(true);
+    store.getState().navigate("test");
+    const saved = store.getState().project;
+    vi.resetModules();
+    const { useProjectStore: restored } = await import("./useProjectStore");
+    expect(restored.getState().project).toEqual(saved);
+  });
+  it("rejects a stale occupied socket and preserves its existing connection", async () => {
+    const { useProjectStore: store } = await import("./useProjectStore");
+    store.getState().placePart("motor", [0, 2, 0]);
+    const target = {
+      partId: store.getState().project.parts[0].id,
+      socketId: "drive",
+    };
+    expect(
+      store.getState().placePart("propeller", [0, 2, 1], [0, 0, 0], target),
+    ).toBe(true);
+    const before = store.getState().project;
+    expect(
+      store.getState().placePart("propeller", [0, 2, 1], [0, 0, 0], target),
+    ).toBe(false);
+    expect(store.getState().project).toEqual(before);
+    expect(store.getState().editorMessage).toContain("already");
+  });
+});

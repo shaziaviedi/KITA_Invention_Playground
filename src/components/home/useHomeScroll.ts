@@ -78,7 +78,7 @@ export function useHomeScroll() {
       for (const id of sceneIds) {
         const rect = slots[id].current?.getBoundingClientRect();
         if (rect) motion.current.bounds[id] = rect;
-        if (rect && rect.bottom > 0 && rect.top < window.innerHeight)
+        if (rect && rect.bottom > -96 && rect.top < window.innerHeight + 96)
           motion.current.visible.add(id);
       }
       window.dispatchEvent(new Event("kita-home-frame"));

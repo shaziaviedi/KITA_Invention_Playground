@@ -35,6 +35,11 @@ export interface SocketEndpoint {
   partId: string;
   socketId: string;
 }
+export interface PlacementFeedback {
+  state: "free" | "snapped" | "invalid";
+  message: string;
+  target?: SocketEndpoint;
+}
 export interface PartConnection {
   id: string;
   kind: SocketKind;

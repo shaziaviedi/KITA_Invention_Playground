@@ -20,7 +20,7 @@ export function Treasure({
       transparent: opacity < 1,
       opacity,
       depthWrite: opacity === 1,
-      emissive: selected ? palette.honeycomb : palette.black,
+      emissive: selected ? palette.cyan : palette.black,
       emissiveIntensity: selected ? 0.12 : 0,
     });
   const box = (size: Vec3, position: Vec3, shade: string, radius = 0.015) => (

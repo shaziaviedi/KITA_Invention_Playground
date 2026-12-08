@@ -1,7 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CircleHelp, X } from "lucide-react";
 
-export function CameraHelp({ following = false }: { following?: boolean }) {
+export function CameraHelp({
+  following = false,
+  placing = false,
+}: {
+  following?: boolean;
+  placing?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -69,7 +75,12 @@ export function CameraHelp({ following = false }: { following?: boolean }) {
               <X size={17} aria-hidden="true" />
             </button>
           </div>
-          {following ? (
+          {placing ? (
+            <p>
+              Place your piece, or press Esc to cancel. Then drag to look
+              around.
+            </p>
+          ) : following ? (
             <p>
               The camera follows your invention. Choose Orbit or Whole course to
               look around freely.
