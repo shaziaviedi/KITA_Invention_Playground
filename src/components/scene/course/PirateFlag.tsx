@@ -13,6 +13,14 @@ export function PirateEmblem({
       <planeGeometry args={[1, 1]} />
       <meshBasicMaterial
         map={texture}
+        onBeforeCompile={(shader) => {
+          // Keep the skull texture's alpha while making its dark ink white.
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <map_fragment>",
+            "#include <map_fragment>\ndiffuseColor.rgb = vec3(1.0);",
+          );
+        }}
+        customProgramCacheKey={() => "white-pirate-emblem"}
         transparent
         side={DoubleSide}
         depthWrite={false}

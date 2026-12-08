@@ -38,7 +38,6 @@ export function TestPanel() {
           className="button button-outline explore-button"
           onClick={() => navigate("test")}
         >
-          <NauticalArt kind="compass" />
           Explore the course
         </button>
       </div>

@@ -36,6 +36,16 @@
   --space-8: 4rem;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
+  --radius-panel: 0.625rem;
+  --heading-page: 1.75rem;
+  --heading-section: 1.5rem;
+  --heading-panel: 1.25rem;
+  --heading-weight: 650;
+  --heading-line: 1.3;
+  --control-height: 2.75rem;
+  --control-text: var(--text-sm);
+  --helper-text: var(--text-sm);
+  --status-text: var(--text-xs);
   --border: 1px solid var(--line);
   /* Media queries use matching literals because custom properties cannot be query conditions. */
   --breakpoint-mobile: 640px;

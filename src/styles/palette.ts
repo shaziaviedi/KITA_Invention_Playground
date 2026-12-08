@@ -25,6 +25,7 @@ export const palette = {
   "water-light": "#203864",
   "island-sand": "#F5BE60",
   rock: "#423831",
+  "pirate-red": "#C44545",
   danger: "#E59470",
   success: "#42C6BA",
   black: "#000000",

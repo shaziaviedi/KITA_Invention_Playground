@@ -48,6 +48,47 @@ input,
 select {
   accent-color: var(--selection);
 }
+.select-control {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  vertical-align: middle;
+}
+.select-control select {
+  grid-area: 1 / 1;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-7) var(--space-3) var(--space-3);
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: 400 var(--control-text)/1.3 var(--font-body);
+}
+.select-control > svg {
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-right: var(--space-4);
+  color: var(--muted);
+  pointer-events: none;
+}
+.select-control option {
+  font: inherit;
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+@media (forced-colors: active) {
+  .select-control select {
+    appearance: auto;
+    padding-right: var(--space-3);
+  }
+  .select-control > svg {
+    display: none;
+  }
+}
 ::placeholder {
   color: var(--muted);
   opacity: 1;
@@ -97,7 +138,8 @@ main:focus {
   gap: 9px;
   padding: 11px 19px;
   border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
+  font-size: var(--control-text);
+  line-height: 1.4;
   font-weight: 600;
   transition: background 150ms;
 }
@@ -267,7 +309,8 @@ main:focus {
 }
 .test-panel {
   background: var(--surface);
-  padding: 18px 16px;
+  border-radius: var(--radius-panel);
+  padding: var(--space-5) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -284,16 +327,33 @@ main:focus {
 }
 .course-overview h2,
 .test-history h2 {
-  font-size: var(--text-base);
-  font-weight: 600;
+  font-size: var(--heading-panel);
+  line-height: var(--heading-line);
+  font-weight: var(--heading-weight);
 }
 .course-preview-scene {
+  border-radius: var(--radius-panel);
+  overflow: hidden;
   height: 150px;
   margin-top: 8px;
 }
 .explore-button {
   width: 100%;
   margin-top: 10px;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+.explore-button:not(:disabled):hover,
+.explore-button:focus-visible {
+  background: var(--honeycomb);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+.explore-button:focus-visible {
+  outline-color: var(--honeycomb);
+  outline-offset: 3px;
 }
 .history-empty {
   margin-top: 13px;
@@ -334,7 +394,8 @@ main:focus {
   gap: 22px;
 }
 .testing-top h1 {
-  font-size: 28px;
+  font-size: var(--heading-page);
+  line-height: var(--heading-line);
 }
 .preview-notice {
   color: var(--muted);
@@ -351,6 +412,8 @@ main:focus {
   position: relative;
   min-height: max(520px, calc(100dvh - 238px));
   background: var(--surface);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
 }
 .test-environment > div {
   position: absolute !important;
@@ -363,8 +426,9 @@ main:focus {
   width: 100%;
 }
 .results-panel h2 {
-  font-size: 23px;
-  margin-top: 22px;
+  font-size: var(--heading-section);
+  line-height: var(--heading-line);
+  margin-top: var(--space-5);
 }
 .scene-fallback {
   width: 100%;
@@ -393,7 +457,7 @@ main:focus {
   color: var(--ink);
   background: var(--surface);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-panel);
   padding: 24px;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
@@ -411,7 +475,8 @@ main:focus {
   margin-bottom: 16px;
 }
 .modal-heading h2 {
-  font-size: 23px;
+  font: var(--heading-weight) var(--heading-section)/var(--heading-line)
+    var(--font-body);
 }
 .modal p,
 .help-list {
@@ -480,7 +545,7 @@ main:focus {
     gap: 22px;
   }
   .testing-top h1 {
-    font-size: 25px;
+    font-size: var(--heading-page);
   }
 }
 @media (max-width: 640px) {
@@ -521,7 +586,7 @@ main:focus {
     gap: 18px;
   }
   .testing-top h1 {
-    font-size: 25px;
+    font-size: var(--heading-page);
   }
   .testing-grid {
     grid-template-columns: 1fr;
@@ -651,6 +716,8 @@ main:focus {
   border-radius: var(--radius-sm);
   touch-action: none;
   user-select: none;
+  font-size: var(--control-text);
+  line-height: 1.4;
 }
 .voyage-controls button[aria-pressed="true"] {
   background: var(--selection);
@@ -718,6 +785,8 @@ main:focus {
   background: none;
   color: var(--ink);
   padding: 9px 5px;
+  font-size: var(--control-text);
+  line-height: 1.4;
 }
 .inventions-button:hover {
   color: var(--interactive-hover);
@@ -725,6 +794,15 @@ main:focus {
 .workspace-empty .text-button {
   pointer-events: auto;
   margin-top: 14px;
+  gap: 8px;
+  min-height: 44px;
+  justify-content: center;
+  font-size: var(--control-text);
+  font-weight: 600;
+  color: var(--interactive);
+}
+.workspace-empty .text-button:hover {
+  color: var(--ink);
 }
 .invention-list {
   padding: 0;
@@ -807,6 +885,8 @@ main:focus {
   margin: 10px 0;
 }
 .guide-levels button {
+  font-size: var(--control-text);
+  line-height: 1.4;
   padding: 7px 0;
   border: 0;
   background: none;
@@ -920,9 +1000,9 @@ main:focus {
   padding: 16px;
   background: var(--surface-raised);
   color: var(--ink);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   box-shadow: 0 8px 24px var(--night);
-  font-size: var(--text-sm);
+  font-size: var(--helper-text);
 }
 .camera-help-heading {
   display: flex;
@@ -932,7 +1012,8 @@ main:focus {
   margin-bottom: 12px;
 }
 .camera-help-heading h2 {
-  font-size: var(--text-base);
+  font: var(--heading-weight) var(--heading-panel)/var(--heading-line)
+    var(--font-body);
 }
 .camera-help-popover dl {
   margin: 0;

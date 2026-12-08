@@ -282,3 +282,84 @@ describe("previewed library placement", () => {
     expect(store.getState().editorMessage).toContain("already");
   });
 });
+
+it("clears snap targets immediately without cancelling placement or changing the invention", async () => {
+  const { useProjectStore: store } = await import("./useProjectStore");
+  store.getState().placePart("buoyant-block", [0, 0.375, 0]);
+  store.getState().beginPlacement("buoyant-block", true);
+  const target = store.getState().placementTargets[0];
+  expect(target).toBeDefined();
+  store
+    .getState()
+    .previewPlacement({
+      state: "snapped",
+      message: "Release to connect",
+      target,
+    });
+  const before = structuredClone(store.getState().project);
+  const historyLength = store.getState().past.length;
+  store.getState().toggleAutoSnap();
+  expect(store.getState().placementFeedback).toBeNull();
+  expect(store.getState().placementTargets).toEqual([]);
+  expect(store.getState().libraryDragging).toBe(true);
+  expect(store.getState().placementKind).toBe("buoyant-block");
+  expect(store.getState().project).toEqual(before);
+  expect(store.getState().past).toHaveLength(historyLength);
+  store
+    .getState()
+    .previewPlacement({ state: "snapped", message: "Stale preview", target });
+  expect(store.getState().placementFeedback).toBeNull();
+  store.getState().rotatePlacement();
+  expect(store.getState().placementTargets).toEqual([]);
+  store.getState().toggleAutoSnap();
+  expect(store.getState().placementTargets.length).toBeGreaterThan(0);
+  expect(
+    store.getState().placeAtSocket(store.getState().placementTargets[0]),
+  ).toBe(true);
+  expect(store.getState().project.connections.length).toBeGreaterThan(0);
+});
+
+it("ignores stale socket targets and keeps exact-contact placement detached with Snap off", async () => {
+  const { useProjectStore: store } = await import("./useProjectStore");
+  store.getState().placePart("buoyant-block", [0, 0.375, 0]);
+  const target = {
+    partId: store.getState().project.parts[0].id,
+    socketId: "right",
+  };
+  store.getState().toggleAutoSnap();
+  store.getState().beginPlacement("buoyant-block");
+  expect(store.getState().placementTargets).toEqual([]);
+  expect(store.getState().placeAtSocket(target)).toBe(false);
+  expect(store.getState().project.parts).toHaveLength(1);
+  expect(
+    store
+      .getState()
+      .placePart("buoyant-block", [2, 0.375, 0], [0, 0, 0], target),
+  ).toBe(true);
+  expect(store.getState().project.parts[1].position).toEqual([2, 0.375, 0]);
+  expect(store.getState().project.connections).toEqual([]);
+  expect(
+    store
+      .getState()
+      .updatePart(store.getState().selectedId!, { position: [2, 0.375, 0.1] }),
+  ).toBe(true);
+  expect(store.getState().project.connections).toEqual([]);
+});
+
+it("preserves existing socket links and rigid-group movement when Snap is disabled", async () => {
+  const { useProjectStore: store } = await import("./useProjectStore");
+  store.getState().placePart("buoyant-block", [0, 0.375, 0]);
+  store.getState().placePart("buoyant-block", [2.3, 0.375, 0]);
+  const before = structuredClone(store.getState().project);
+  expect(before.connections).toHaveLength(1);
+  const selected = store.getState().selectedId!;
+  store.getState().toggleAutoSnap();
+  expect(store.getState().project).toEqual(before);
+  expect(store.getState().updatePart(selected, { position: [4, 1, 0] })).toBe(
+    true,
+  );
+  expect(store.getState().project.connections).toEqual(before.connections);
+  const moved = store.getState().project.parts;
+  expect(moved[1].position[0] - moved[0].position[0]).toBeCloseTo(2);
+  expect(moved[1].position[1]).toBeCloseTo(moved[0].position[1]);
+});

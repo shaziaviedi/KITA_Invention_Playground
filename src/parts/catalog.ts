@@ -112,7 +112,7 @@ export const PARTS: PartDefinition[] = [
     name: "Buoyant block",
     description: "Lightweight flotation",
     category: "Structure",
-    color: palette.jade,
+    color: palette.cyan,
     size: [2, 0.75, 1.25],
     mass: 0.06,
     material: { name: "Closed-cell foam", roughness: 0.9, metalness: 0 },
@@ -260,7 +260,7 @@ export const PARTS: PartDefinition[] = [
     name: "Sphere",
     description: "Think outside the box.",
     category: "Shapes",
-    color: palette.cyan,
+    color: palette.peach,
     size: [1, 1, 1],
     mass: 0.08,
     volume: (4 / 3) * Math.PI * 0.5 ** 3 * METERS_PER_UNIT ** 3,
@@ -340,3 +340,15 @@ export const getPartDefinition = (kind: PartKind) =>
   PARTS.find((part) => part.kind === kind)!;
 export const isPartKind = (kind: unknown): kind is PartKind =>
   PARTS.some((part) => part.kind === kind);
+
+export function partDisplayColor(kind: PartKind, color?: string) {
+  const oldDefault =
+    kind === "buoyant-block"
+      ? palette.jade
+      : kind === "sphere"
+        ? palette.cyan
+        : undefined;
+  return !color || color.toLowerCase() === oldDefault?.toLowerCase()
+    ? getPartDefinition(kind).color
+    : color;
+}

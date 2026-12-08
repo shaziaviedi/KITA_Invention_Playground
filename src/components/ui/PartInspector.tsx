@@ -1,3 +1,4 @@
+import { SelectControl } from "./SelectControl";
 import { useEffect, useState } from "react";
 import { Link2, Unlink, Zap, RotateCw, X } from "lucide-react";
 import { getPartDefinition, METERS_PER_UNIT } from "../../parts/catalog";
@@ -77,7 +78,7 @@ export function PartInspector() {
     <section className="part-inspector" aria-label="Piece properties">
       <div className="inspector-heading">
         <h2>{definition?.name ?? "Select a piece"}</h2>
-        <select
+        <SelectControl
           aria-label="Select an existing component"
           value={selectedId ?? ""}
           onChange={(event) => select(event.target.value || null)}
@@ -88,7 +89,7 @@ export function PartInspector() {
               {getPartDefinition(p.kind).name} {index + 1}
             </option>
           ))}
-        </select>
+        </SelectControl>
       </div>
       {part && definition && (
         <>

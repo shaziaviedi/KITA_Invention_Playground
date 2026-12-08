@@ -16,6 +16,11 @@ export function usePartPlacement() {
   const dragging = useProjectStore((s) => s.libraryDragging);
   const [point, setPoint] = useState<PlacementPoint | null>(null);
   useEffect(() => setPoint(null), [kind, dragging]);
+  useEffect(
+    () =>
+      setPoint((current) => (current ? { position: current.position } : null)),
+    [autoSnap],
+  );
   const locate = useCallback(
     (event: { clientX: number; clientY: number }, partKind: PartKind) => {
       const state = useProjectStore.getState();
@@ -131,9 +136,9 @@ export function usePartPlacement() {
         preview.error ??
         (preview.snapped
           ? `${dragging ? "Release" : "Click"} to connect${targetPart ? ` to ${getPartDefinition(targetPart.kind).name}` : ""}`
-          : `${dragging ? "Release" : "Click"} to place · Move near a socket to connect`),
+          : `${dragging ? "Release" : "Click"} to place${autoSnap ? " · Move near a socket to connect" : " freely"}`),
       target: preview.target,
     });
-  }, [preview, kind, project, dragging]);
+  }, [preview, kind, project, dragging, autoSnap]);
   return { preview, onPlacementPoint };
 }

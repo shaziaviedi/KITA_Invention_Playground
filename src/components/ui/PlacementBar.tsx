@@ -1,3 +1,4 @@
+import { SelectControl } from "./SelectControl";
 import { RotateCw, X, MousePointer2 } from "lucide-react";
 import { getPartDefinition } from "../../parts/catalog";
 import { useProjectStore } from "../../state/useProjectStore";
@@ -5,6 +6,7 @@ import { endpointKey } from "../../editor/assembly";
 import type { SocketEndpoint } from "../../state/types";
 
 export function PlacementBar() {
+  const autoSnap = useProjectStore((s) => s.autoSnap);
   const kind = useProjectStore((s) => s.placementKind);
   const parts = useProjectStore((s) => s.project.parts);
   const available = useProjectStore((s) => s.placementTargets);
@@ -33,8 +35,8 @@ export function PlacementBar() {
           90°
         </button>
         <button onClick={() => add(kind)}>Place on grid</button>
-        {!!targets.length && (
-          <select
+        {autoSnap && !!targets.length && (
+          <SelectControl
             aria-label="Attach new part to a free socket"
             value=""
             onChange={(event) =>
@@ -52,15 +54,16 @@ export function PlacementBar() {
                 {target.label}
               </option>
             ))}
-          </select>
+          </SelectControl>
         )}
         <button onClick={() => cancel(null)} aria-label="Cancel placement">
           <X size={17} />
         </button>
       </div>
       <p>
-        Bring it near a matching socket to snap. Turquoise fits; peach needs
-        more space.
+        {autoSnap
+          ? "Bring it near a matching socket to snap. Turquoise fits; peach needs more space."
+          : "Snap is off. Place pieces freely; peach needs more space."}
       </p>
     </div>
   );

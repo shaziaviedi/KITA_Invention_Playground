@@ -1,4 +1,4 @@
-import { memo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { TransformControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
@@ -43,6 +43,7 @@ export const EditablePart = memo(function EditablePart({
   const [invalid, setInvalid] = useState(false);
   const [snapPreview, setSnapPreview] = useState<PlacementResult | null>(null);
   const autoSnap = useProjectStore((s) => s.autoSnap);
+  useEffect(() => setSnapPreview(null), [autoSnap]);
   const selected = useProjectStore((s) => s.selectedId === part.id);
   const pending = useProjectStore((s) => s.placementKind);
   const mode = useProjectStore((s) => s.mode);
@@ -52,9 +53,10 @@ export const EditablePart = memo(function EditablePart({
     position: ref.current.position.toArray() as Vec3,
     rotation: ref.current.rotation.toArray().slice(0, 3) as Vec3,
   });
-  const previewIds = snapPreview
-    ? connectedPartIds(part.id, useProjectStore.getState().project)
-    : null;
+  const previewIds =
+    autoSnap && snapPreview
+      ? connectedPartIds(part.id, useProjectStore.getState().project)
+      : null;
   return (
     <>
       <group
@@ -84,7 +86,8 @@ export const EditablePart = memo(function EditablePart({
         {selected && !pending && <SelectionOutline kind={part.kind} />}
         <ConnectionPoints part={part} />
       </group>
-      {selected &&
+      {autoSnap &&
+        selected &&
         !pending &&
         snapPreview?.snapped &&
         snapPreview.assembly?.parts
@@ -122,7 +125,7 @@ export const EditablePart = memo(function EditablePart({
               assembly,
               part.id,
               transformed,
-              autoSnap,
+              useProjectStore.getState().autoSnap,
             );
             setInvalid(!!preview.error);
             setSnapPreview(preview.snapped ? preview : null);

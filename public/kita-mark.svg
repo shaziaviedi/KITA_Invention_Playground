@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#F5BE60">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>KITA invention mark</title>
-  <path d="M6 6h24v12H18v12H6zm28 0h24v24H46V18H34zM6 34h12v12h12v12H6zm40 0h12v24H34V46h12z"/>
-  <path d="m32 23 9 9-9 9-9-9z"/>
+  <path fill="#F5BE60" d="M6 6h24v12H18v12H6z"/>
+  <path fill="#69D8E7" d="M34 6h24v24H46V18H34z"/>
+  <path fill="#42C6BA" d="M6 34h12v12h12v12H6z"/>
+  <path fill="#AFA6CB" d="M46 34h12v24H34V46h12z"/>
+  <path fill="#F5BE60" d="m32 23 9 9-9 9-9-9z"/>
 </svg>

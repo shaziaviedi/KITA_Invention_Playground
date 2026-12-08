@@ -39,8 +39,19 @@ describe("interface palette contrast", () => {
   });
   it("keeps warnings readable on panels and ocean line art visible on the homepage", () => {
     expect(contrast(palette.peach, palette.navy)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.cyan, palette.night)).toBeGreaterThanOrEqual(3);
+  });
+  it("keeps voyage typography readable over the sky and open water", () => {
+    for (const surface of [
+      palette["ocean-sky"],
+      palette.cyan,
+      palette.turquoise,
+    ]) {
+      expect(contrast(palette.night, surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(palette.lazuli, surface)).toBeGreaterThanOrEqual(3);
+    }
     expect(
-      contrast(palette.cyan, palette.night),
-    ).toBeGreaterThanOrEqual(3);
+      contrast(palette["off-white"], palette.night),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 });

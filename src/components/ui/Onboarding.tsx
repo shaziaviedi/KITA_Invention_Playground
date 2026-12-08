@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { tourLayout } from "./tourLayout";
 import { X } from "lucide-react";
 
 const steps = [
@@ -9,7 +10,7 @@ const steps = [
   },
   {
     title: "Place and connect",
-    text: "Move into Build to see a preview. Bring the piece near a compatible socket to snap it into place, then click or release. Attach to a socket also works without dragging.",
+    text: "Move into Build to see a preview. With Snap on, bring the piece near a compatible socket to snap it into place, then click or release. Attach to a socket also works without dragging.",
     target: "placement",
   },
   {
@@ -33,6 +34,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
   const [index, setIndex] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
+  const highlight = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const textId = useId();
   const step = steps[index];
@@ -68,66 +70,132 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
     const target = document.querySelector<HTMLElement>(
       `.build-layout [data-tour-target="${step.target}"]`,
     );
-    target?.classList.add("tour-highlight");
+    const popup = dialog.current!;
+    const marker = highlight.current!;
+    const apply = (
+      element: HTMLElement,
+      rect: { left: number; top: number; width: number; height: number },
+    ) => {
+      element.style.left = `${rect.left}px`;
+      element.style.top = `${rect.top}px`;
+      if (element === marker) {
+        element.style.width = `${rect.width}px`;
+        element.style.height = `${rect.height}px`;
+      }
+    };
+    const update = () => {
+      frame = 0;
+      const visual = window.visualViewport;
+      popup.style.maxWidth = `${Math.max(0, (visual?.width ?? window.innerWidth) - 24)}px`;
+      const layout = tourLayout(
+        target?.getBoundingClientRect() ?? null,
+        popup.getBoundingClientRect(),
+        {
+          left: visual?.offsetLeft ?? 0,
+          top: visual?.offsetTop ?? 0,
+          width: visual?.width ?? window.innerWidth,
+          height: visual?.height ?? window.innerHeight,
+        },
+      );
+      marker.hidden =
+        !layout.highlight ||
+        !layout.highlight.width ||
+        !layout.highlight.height;
+      if (layout.highlight) apply(marker, layout.highlight);
+      apply(popup, layout.position);
+    };
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
     if (target) {
       const top = target.getBoundingClientRect().top;
-      const visibleHeight =
-        window.innerHeight - (dialog.current?.offsetHeight ?? 0) - 32;
-      if (top < 0 || top > visibleHeight)
+      if (top < 0 || top > window.innerHeight - popup.offsetHeight - 32)
         target.scrollIntoView({ block: "start", behavior: "instant" });
     }
-    return () => target?.classList.remove("tour-highlight");
+    update();
+    const observer = new ResizeObserver(update);
+    for (const element of [
+      target,
+      popup,
+      document.querySelector(".build-layout"),
+      document.querySelector(".workspace-header"),
+    ])
+      if (element) observer.observe(element);
+    document.addEventListener("scroll", schedule, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("scroll", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("scroll", schedule);
+    };
   }, [step]);
   return (
-    <dialog
-      ref={dialog}
-      className="workspace-tour"
-      data-step={step.target}
-      aria-modal="false"
-      aria-labelledby={titleId}
-      aria-describedby={textId}
-      onKeyDown={(event) => event.stopPropagation()}
-    >
-      <div className="tour-heading">
-        <h2 id={titleId}>Show me around</h2>
-        <button
-          ref={close}
-          className="icon-button"
-          aria-label="Close Show me around"
-          onClick={onClose}
-        >
-          <X size={20} aria-hidden="true" />
-        </button>
-      </div>
+    <>
       <div
-        className="tour-step"
-        tabIndex={0}
-        aria-live="polite"
-        aria-atomic="true"
+        ref={highlight}
+        className="tour-target-outline"
+        aria-hidden="true"
+        hidden
+      />
+      <dialog
+        ref={dialog}
+        className="workspace-tour"
+        data-step={step.target}
+        aria-modal="false"
+        aria-labelledby={titleId}
+        aria-describedby={textId}
+        onKeyDown={(event) => event.stopPropagation()}
       >
-        <h3>{step.title}</h3>
-        <p id={textId}>{step.text}</p>
-      </div>
-      <div className="tour-actions">
-        <button
-          className="text-button"
-          disabled={index === 0}
-          onClick={() => setIndex(index - 1)}
+        <div className="tour-heading">
+          <h2 id={titleId}>Show me around</h2>
+          <button
+            ref={close}
+            className="icon-button"
+            aria-label="Close Show me around"
+            onClick={onClose}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <div
+          className="tour-step"
+          tabIndex={0}
+          aria-live="polite"
+          aria-atomic="true"
         >
-          Previous
-        </button>
-        <span className="tour-progress">
-          {index + 1} of {steps.length}
-        </span>
-        <button
-          className="button button-primary"
-          onClick={() =>
-            index === steps.length - 1 ? onClose() : setIndex(index + 1)
-          }
-        >
-          {index === steps.length - 1 ? "Done" : "Next"}
-        </button>
-      </div>
-    </dialog>
+          <h3>{step.title}</h3>
+          <p id={textId}>{step.text}</p>
+        </div>
+        <div className="tour-actions">
+          <button
+            className="text-button"
+            disabled={index === 0}
+            onClick={() => setIndex(index - 1)}
+          >
+            Previous
+          </button>
+          <span className="tour-progress">
+            {index + 1} of {steps.length}
+          </span>
+          <button
+            className="button button-primary"
+            onClick={() =>
+              index === steps.length - 1 ? onClose() : setIndex(index + 1)
+            }
+          >
+            {index === steps.length - 1 ? "Done" : "Next"}
+          </button>
+        </div>
+      </dialog>
+    </>
   );
 }

@@ -8,14 +8,17 @@
 }
 .parts-library {
   background: var(--surface);
-  padding: 18px 14px;
+  border-radius: var(--radius-panel);
+  padding: var(--space-5) var(--space-4);
   max-height: max(560px, calc(100dvh - 112px));
   overflow-y: auto;
   scrollbar-width: thin;
 }
 .parts-library > h2 {
-  font-size: 20px;
-  margin: 0 0 16px;
+  font-size: var(--heading-panel);
+  line-height: var(--heading-line);
+  font-weight: var(--heading-weight);
+  margin: 0 0 var(--space-4);
 }
 .search-field {
   display: flex;
@@ -42,16 +45,8 @@
   font-size: var(--text-sm);
   color: var(--muted);
 }
-.library-filter select {
+.library-filter .select-control {
   flex: 1;
-}
-select {
-  background-color: var(--surface-raised);
-  border: 0;
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  font-size: var(--text-sm);
-  min-width: 0;
 }
 .part-grid {
   display: grid;
@@ -63,7 +58,7 @@ select {
   text-align: left;
   padding: 8px 7px 12px;
   background: transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   cursor: grab;
   user-select: none;
   touch-action: pan-y;
@@ -136,8 +131,9 @@ select {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 10px 12px;
+  padding: var(--space-4);
   background: var(--surface);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
 }
 .tool-group {
   display: flex;
@@ -149,6 +145,8 @@ select {
   height: max(470px, calc(100dvh - 246px));
   position: relative;
   background: var(--surface-raised);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  overflow: hidden;
   touch-action: none;
 }
 .build-canvas > div:first-child {
@@ -157,20 +155,26 @@ select {
 }
 .workspace-empty {
   position: absolute;
-  top: 50%;
+  top: 46%;
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
-  width: min(90%, 350px);
+  width: min(calc(100% - 40px), 360px);
+  padding: 20px 24px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--ink);
   pointer-events: none;
 }
 .workspace-empty h2 {
-  font-size: 23px;
+  font-size: 27px;
+  line-height: 1.15;
 }
 .workspace-empty p {
   font-size: var(--text-base);
-  color: var(--muted);
-  margin-top: 14px;
+  color: var(--ink);
+  line-height: 1.5;
+  margin-top: 10px;
 }
 .axis-key {
   color: var(--muted);
@@ -251,15 +255,15 @@ select {
   background: var(--surface-raised);
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
-  min-height: 36px;
+  min-height: var(--control-height);
 }
 .placement-actions button:hover {
   color: var(--interactive);
   box-shadow: inset 0 -2px var(--interactive);
 }
-.placement-actions select {
-  max-width: 180px;
-  min-height: 36px;
+.placement-actions .select-control {
+  width: 180px;
+  max-width: 100%;
 }
 .placement-bar p {
   width: 100%;
@@ -267,7 +271,11 @@ select {
   font-size: var(--text-sm);
 }
 .part-inspector {
-  padding: 18px 16px 12px;
+  margin-top: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-panel);
+  background: transparent;
 }
 .inspector-heading {
   display: flex;
@@ -276,10 +284,13 @@ select {
   gap: 18px;
 }
 .inspector-heading h2 {
-  font-size: var(--text-base);
+  font-size: var(--heading-panel);
+  line-height: var(--heading-line);
+  font-weight: var(--heading-weight);
 }
-.inspector-heading select {
-  max-width: 240px;
+.inspector-heading .select-control {
+  width: 240px;
+  max-width: 100%;
 }
 .inspector-transforms {
   display: grid;
@@ -430,10 +441,10 @@ select {
     gap: 10px;
   }
   .parts-library {
-    padding: 18px 12px;
+    padding: var(--space-4) var(--space-3);
   }
   .test-panel {
-    padding: 18px 16px;
+    padding: var(--space-4);
   }
 }
 @media (max-width: 960px) {
@@ -514,7 +525,7 @@ select {
     padding: 8px 12px;
   }
   .workspace-empty h2 {
-    font-size: 21px;
+    font-size: 24px;
   }
   .workspace-empty p {
     font-size: var(--text-sm);
@@ -523,9 +534,10 @@ select {
     right: 15px;
   }
   .part-inspector {
-    padding: 20px 13px 10px;
+    margin: var(--space-4) var(--space-3) 0;
+    padding: var(--space-4);
   }
-  .inspector-heading select {
+  .inspector-heading .select-control {
     width: 100%;
     max-width: none;
   }
@@ -556,21 +568,29 @@ select {
 .snap-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   background: transparent;
   color: var(--muted);
   padding: 9px;
   min-height: 44px;
-  font-size: var(--text-sm);
+  font-size: var(--control-text);
   border-radius: var(--radius-sm);
 }
 .snap-toggle[aria-pressed="true"] {
-  background: var(--selection);
+  background: var(--honeycomb);
   color: var(--on-accent);
   box-shadow: inset 0 -3px var(--on-accent);
 }
 .snap-toggle:not([aria-pressed="true"]):hover {
   background: var(--surface-raised);
+  color: var(--ink);
+}
+.snap-toggle[aria-pressed="true"]:hover {
+  box-shadow: inset 0 -4px var(--on-accent);
+}
+.snap-toggle:focus-visible {
+  outline-color: var(--honeycomb);
+  outline-offset: 3px;
 }
 
 .parts-library > h2 {
@@ -618,7 +638,9 @@ select {
   color: var(--muted);
 }
 .workspace-title {
-  font-size: 18px;
+  font-size: var(--heading-panel);
+  line-height: var(--heading-line);
+  font-weight: var(--heading-weight);
   margin-right: auto;
 }
 .edit-mode-button {
@@ -644,6 +666,7 @@ select {
   outline-color: var(--feedback);
 }
 .workspace-drop-status {
+  border-radius: var(--radius-panel);
   position: absolute;
   z-index: 2;
   top: 12px;
@@ -707,7 +730,9 @@ select {
 }
 .workspace-tour {
   position: fixed;
-  inset: auto 20px 20px auto;
+  inset: auto;
+  left: 12px;
+  top: 12px;
   z-index: 40;
   margin: 0;
   width: min(350px, calc(100vw - 32px));
@@ -715,7 +740,7 @@ select {
   overflow: hidden;
   padding: 20px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 6px 20px var(--background);
@@ -733,9 +758,6 @@ select {
 .tour-actions {
   flex-shrink: 0;
 }
-.workspace-tour[data-step="history"] {
-  inset: auto auto 20px 20px;
-}
 .tour-heading {
   display: flex;
   align-items: center;
@@ -743,11 +765,15 @@ select {
   gap: 12px;
 }
 .tour-heading h2 {
-  font-size: 18px;
+  font-size: var(--heading-panel);
+  line-height: var(--heading-line);
+  font-weight: var(--heading-weight);
 }
 .tour-step h3 {
-  font-size: 23px;
-  margin: 12px 0 10px;
+  font-size: var(--heading-section);
+  line-height: var(--heading-line);
+  font-weight: var(--heading-weight);
+  margin: var(--space-3) 0 var(--space-3);
 }
 .tour-step p {
   color: var(--muted);
@@ -764,23 +790,21 @@ select {
   color: var(--muted);
   font-size: var(--text-sm);
 }
-.tour-highlight {
-  outline: 3px solid var(--interactive);
-  outline-offset: -3px;
+.tour-target-outline {
+  position: fixed;
+  z-index: 30;
+  border: 2px solid var(--interactive);
+  border-radius: var(--radius-panel);
+  pointer-events: none;
 }
 @media (max-width: 640px) {
   .workspace-tour {
-    inset: auto 12px 12px;
-    width: auto;
     max-height: 46dvh;
     padding: 14px;
   }
-  .workspace-tour[data-step="history"] {
-    inset: 12px 12px auto;
-  }
   .tour-step h3 {
-    font-size: 21px;
-    margin-top: 8px;
+    font-size: var(--heading-section);
+    margin-top: var(--space-2);
   }
   .tour-actions {
     margin-top: 12px;

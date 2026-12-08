@@ -8,6 +8,7 @@ import { usePartPlacement } from "../../editor/usePartPlacement";
 import { palette } from "../../styles/palette";
 
 function BuildContents() {
+  const autoSnap = useProjectStore((s) => s.autoSnap);
   const parts = useProjectStore((s) => s.project.parts);
   const pending = useProjectStore((s) => s.placementKind);
   const { preview, onPlacementPoint } = usePartPlacement();
@@ -54,28 +55,30 @@ function BuildContents() {
           onPlacementPoint={onPlacementPoint}
         />
       ))}
-      {preview?.assembly?.parts
-        .filter(
-          (p) =>
-            p.id !== preview.part.id &&
-            parts.some(
-              (original) =>
-                original.id === p.id &&
-                original.position.some(
-                  (n, i) => Math.abs(n - p.position[i]) > 1e-6,
-                ),
-            ),
-        )
-        .map((p) => (
-          <group
-            key={`lift-${p.id}`}
-            position={p.position}
-            rotation={p.rotation}
-            raycast={() => null}
-          >
-            <PartMesh kind={p.kind} color={palette.success} opacity={0.35} />
-          </group>
-        ))}
+      {autoSnap &&
+        preview?.snapped &&
+        preview.assembly?.parts
+          .filter(
+            (p) =>
+              p.id !== preview.part.id &&
+              parts.some(
+                (original) =>
+                  original.id === p.id &&
+                  original.position.some(
+                    (n, i) => Math.abs(n - p.position[i]) > 1e-6,
+                  ),
+              ),
+          )
+          .map((p) => (
+            <group
+              key={`lift-${p.id}`}
+              position={p.position}
+              rotation={p.rotation}
+              raycast={() => null}
+            >
+              <PartMesh kind={p.kind} color={palette.success} opacity={0.35} />
+            </group>
+          ))}
       {preview && (
         <group
           position={preview.part.position}
@@ -84,7 +87,7 @@ function BuildContents() {
         >
           <PartMesh
             kind={preview.part.kind}
-            color={palette.success}
+            color={autoSnap && preview.snapped ? palette.success : undefined}
             invalid={!!preview.error}
             opacity={0.5}
           />
@@ -108,10 +111,11 @@ function BuildContents() {
   );
 }
 export function BuildScene() {
+  const autoSnap = useProjectStore((s) => s.autoSnap);
   const select = useProjectStore((s) => s.select);
   return (
     <SceneCanvas
-      label="Interactive 3D construction workspace. Click to place; select a piece to move or rotate it. Colored dots mark attachment sockets."
+      label={`Interactive 3D construction workspace. Click to place; select a piece to move or rotate it. ${autoSnap ? "Matching socket markers appear while placing." : "Snap is off. Place pieces freely."}`}
       zoom={46}
       renderMode="demand"
       position={[10, 9, 11]}

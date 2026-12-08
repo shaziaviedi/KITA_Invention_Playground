@@ -210,7 +210,13 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
           (adding
             ? [...parts, part]
             : parts.map((p) => (p.id === part.id ? part : p))),
-        connections: result.connections,
+        connections: get().autoSnap
+          ? result.connections
+          : result.connections.filter((connection) =>
+              get().project.connections.some(
+                (existing) => existing.id === connection.id,
+              ),
+            ),
       },
       `${getPartDefinition(result.part.kind).name} ${adding ? "placed" : "updated"}${result.snapped ? " and snapped to a matching socket" : ""}.`,
     );
@@ -265,9 +271,21 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     toggleAutoSnap: () =>
       set((state) => ({
         autoSnap: !state.autoSnap,
+        placementFeedback: null,
+        placementTargets:
+          !state.autoSnap && state.placementKind
+            ? validAttachmentTargets(
+                createPart(
+                  state.placementKind,
+                  [0, 0, 0],
+                  state.placementRotation,
+                ),
+                state.project,
+              )
+            : [],
         editorMessage: state.autoSnap
-          ? "Auto snap off. Use a socket dot to attach, or move freely."
-          : "Auto snap on. Bring pieces near matching sockets.",
+          ? "Snap off. Place and move pieces freely."
+          : "Snap on. Bring pieces near matching sockets.",
       })),
     past: [],
     future: [],
@@ -342,6 +360,11 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     saved: !!loaded.project,
     previewPlacement: (placementFeedback) => {
       if (
+        !get().autoSnap &&
+        (placementFeedback?.target || placementFeedback?.state === "snapped")
+      )
+        placementFeedback = null;
+      if (
         JSON.stringify(placementFeedback) !==
         JSON.stringify(get().placementFeedback)
       )
@@ -391,13 +414,16 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
         ...idlePlacement,
         libraryDragging: !!kind && dragging,
         placementKind: kind,
-        placementTargets: kind
-          ? validAttachmentTargets(createPart(kind), get().project)
-          : [],
+        placementTargets:
+          kind && get().autoSnap
+            ? validAttachmentTargets(createPart(kind), get().project)
+            : [],
         placementRotation: [0, 0, 0],
         selectedId: null,
         editorMessage: kind
-          ? "Move into Build. Click to place, or choose a connection. Escape cancels."
+          ? get().autoSnap
+            ? "Move into Build. Click to place, or choose a connection. Escape cancels."
+            : "Move into Build. Click to place freely. Escape cancels."
           : "Placement cancelled.",
       }),
     rotatePlacement: () => {
@@ -405,12 +431,13 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
       const rotation: Vec3 = [0, state.placementRotation[1] + Math.PI / 2, 0];
       set({
         placementRotation: rotation,
-        placementTargets: state.placementKind
-          ? validAttachmentTargets(
-              createPart(state.placementKind, [0, 0, 0], rotation),
-              state.project,
-            )
-          : [],
+        placementTargets:
+          state.placementKind && state.autoSnap
+            ? validAttachmentTargets(
+                createPart(state.placementKind, [0, 0, 0], rotation),
+                state.project,
+              )
+            : [],
       });
     },
     addPart: (kind) => {
@@ -428,7 +455,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     placePart: (kind, position, rotation = get().placementRotation, target) => {
       if (!canAdd()) return false;
       return applyPlacement(
-        target
+        target && get().autoSnap
           ? alignToSocket(
               createPart(kind, position, rotation),
               get().project,
@@ -444,7 +471,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     },
     placeAtSocket: (endpoint) => {
       const { placementKind, placementRotation, project } = get();
-      if (!placementKind || !canAdd()) return false;
+      if (!get().autoSnap || !placementKind || !canAdd()) return false;
       return applyPlacement(
         alignToSocket(
           createPart(placementKind, [0, 0, 0], placementRotation),

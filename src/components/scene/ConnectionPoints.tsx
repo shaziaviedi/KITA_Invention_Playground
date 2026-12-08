@@ -1,18 +1,20 @@
 import { Billboard } from "@react-three/drei";
 import { socketsCompatible, endpointKey } from "../../editor/assembly";
 import { useProjectStore } from "../../state/useProjectStore";
-import { getPartDefinition } from "../../parts/catalog";
+import { getPartDefinition, partDisplayColor } from "../../parts/catalog";
 import { palette } from "../../styles/palette";
 import type { InventionPart } from "../../state/types";
 
 export function ConnectionPoints({ part }: { part: InventionPart }) {
+  const autoSnap = useProjectStore((s) => s.autoSnap);
   const connections = useProjectStore((s) => s.project.connections);
   const pending = useProjectStore((s) => s.placementKind);
   const targets = useProjectStore((s) => s.placementTargets);
   const attach = useProjectStore((s) => s.placeAtSocket);
   const active = useProjectStore((s) => s.placementFeedback?.target);
-  if (!pending) return null;
+  if (!autoSnap || !pending) return null;
   const sources = getPartDefinition(pending).sockets;
+  const surfaceColor = partDisplayColor(part.kind, part.color);
   return (
     <group>
       {getPartDefinition(part.kind).sockets.map((socket) => {
@@ -39,7 +41,7 @@ export function ConnectionPoints({ part }: { part: InventionPart }) {
               ? palette.orchid
               : socket.kind === "cargo"
                 ? palette.violet
-                : part.color === palette.cyan
+                : surfaceColor === palette.cyan
                   ? palette.honeycomb
                   : palette.cyan;
         return (
@@ -68,7 +70,7 @@ export function ConnectionPoints({ part }: { part: InventionPart }) {
                     highlighted
                       ? palette.turquoise
                       : available
-                        ? part.color === palette.cyan
+                        ? surfaceColor === palette.cyan
                           ? palette.honeycomb
                           : palette.cyan
                         : palette.muted
@@ -83,6 +85,7 @@ export function ConnectionPoints({ part }: { part: InventionPart }) {
                 onClick={(event) => {
                   event.stopPropagation();
                   if (
+                    useProjectStore.getState().autoSnap &&
                     event.delta <= 4 &&
                     !useProjectStore.getState().libraryDragging
                   )

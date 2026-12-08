@@ -1,30 +1,25 @@
 import {
   Component,
-  lazy,
   Suspense,
   useCallback,
   useRef,
   useState,
   type ReactNode,
+  type CSSProperties,
+  type PointerEvent,
 } from "react";
 import { ArrowDown, ArrowUp, ArrowRight } from "lucide-react";
-import { NauticalArt } from "../components/ui/NauticalArt";
-import { Logo } from "../components/ui/Logo";
+import { Logo, LogoMark } from "../components/ui/Logo";
+import { ShorelineTitle } from "../components/home/ShorelineTitle";
 import { HomeLandscape } from "../components/home/HomeLandscape";
-import {
-  ProcessDrawing,
-  type InventionMoment,
-} from "../components/home/ProcessDrawing";
+import { CycleDrawing } from "../components/home/InventionCycle";
+import { CYCLE_STAGES } from "../components/home/cycleLayout";
 import {
   useHomeScroll,
   type HomeSceneId,
 } from "../components/home/useHomeScroll";
 import { useProjectStore } from "../state/useProjectStore";
-const HomeWorld = lazy(() =>
-  import("../components/scene/home/HomeWorld").then((m) => ({
-    default: m.HomeWorld,
-  })),
-);
+import { HomeWorld } from "../components/scene/home/HomeWorld";
 class HomeWorldBoundary extends Component<
   { children: ReactNode; onUnavailable: () => void },
   { failed: boolean }
@@ -40,12 +35,6 @@ class HomeWorldBoundary extends Component<
     return this.state.failed ? null : this.props.children;
   }
 }
-const moments: { id: InventionMoment; title: string; text: string }[] = [
-  { id: "imagine", title: "Imagine", text: "Start with a what if" },
-  { id: "build", title: "Build", text: "Give your idea a shape" },
-  { id: "test", title: "Test", text: "Find out what happens" },
-  { id: "improve", title: "Improve", text: "Try another possibility" },
-];
 export function HomePage() {
   const { root, slots, motion, reduced } = useHomeScroll();
   const navigate = useProjectStore((s) => s.navigate);
@@ -62,6 +51,27 @@ export function HomePage() {
   const turnTreasure = useCallback(() => setTurns((value) => value + 1), []);
   const start = () => navigate("build");
   const startText = hasProject ? "Keep inventing" : "Start inventing";
+  function moveScenePointer(
+    event: PointerEvent<HTMLElement>,
+    id: "opening" | "voyage",
+  ) {
+    if (event.pointerType !== "mouse" || reduced) return;
+    const bounds = motion.current.bounds[id];
+    if (!bounds?.width) return;
+    const pointer =
+      id === "voyage" ? motion.current.voyagePointer : motion.current.pointer;
+    pointer.x = Math.max(
+      -1,
+      Math.min(1, ((event.clientX - bounds.left) / bounds.width) * 2 - 1),
+    );
+    window.dispatchEvent(new Event("kita-home-frame"));
+  }
+  function resetScenePointer(id: "opening" | "voyage") {
+    const pointer =
+      id === "voyage" ? motion.current.voyagePointer : motion.current.pointer;
+    pointer.x = 0;
+    window.dispatchEvent(new Event("kita-home-frame"));
+  }
   function art(id: HomeSceneId, label: string) {
     return (
       <div
@@ -69,24 +79,7 @@ export function HomePage() {
         className={`home-art art-${id}`}
         role="img"
         aria-label={label}
-        onPointerMove={(event) => {
-          if (event.pointerType !== "mouse") return;
-          const rect = event.currentTarget.getBoundingClientRect();
-          motion.current.pointer = {
-            x: ((event.clientX - rect.left) / rect.width) * 2 - 1,
-            y: ((event.clientY - rect.top) / rect.height) * 2 - 1,
-          };
-        }}
-        onPointerLeave={() => {
-          motion.current.pointer = { x: 0, y: 0 };
-        }}
-      >
-        {!ready && (
-          <div className="home-art-fallback">
-            <NauticalArt kind={id === "voyage" ? "ship" : "compass"} />
-          </div>
-        )}
-      </div>
+      />
     );
   }
   return (
@@ -118,14 +111,22 @@ export function HomePage() {
           className="home-opening"
           data-home-section="opening"
           aria-labelledby="home-title"
+          onPointerMove={(event) => moveScenePointer(event, "opening")}
+          onPointerLeave={() => resetScenePointer("opening")}
         >
+          <HomeLandscape variant="opening" />
           <h1 id="home-title">
-            <span className="hero-wordmark">KITA</span>
+            <ShorelineTitle reduced={reduced} />
           </h1>
           {art(
-            "opening",
-            "Floating modular pieces: a buoyant block, panel, sphere and propeller",
+            "opening-title",
+            "Modular parts behind the KITA lettering and a ring crossing its foreground edge",
           )}
+          {art(
+            "opening",
+            "Floating modular building parts, including a propeller and power module",
+          )}
+          {art("opening-details", "A floating buoyant block, beam, and wedge")}
           <div className="opening-copy">
             <p className="brand-expansion">Kids Inventing Together for All</p>
             <h2>
@@ -147,6 +148,7 @@ export function HomePage() {
             An adventure is waiting
           </a>
         </section>
+        <div className="voyage-approach" aria-hidden="true" />
         <section
           id="playground"
           className="home-adventure"
@@ -164,12 +166,16 @@ export function HomePage() {
               Invent a way to carry stranded treasure through rocks, currents,
               and open sea.
             </p>
-            <button className="home-action-link" onClick={start}>
+            <button className="button voyage-enter" onClick={start}>
               Enter Treasure Voyage
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
-          <div className="adventure-world">
+          <div
+            className="adventure-world"
+            onPointerMove={(event) => moveScenePointer(event, "voyage")}
+            onPointerLeave={() => resetScenePointer("voyage")}
+          >
             {art(
               "voyage",
               "Two tropical islands, docks, rocks, a pirate flag and a treasure chest",
@@ -178,6 +184,7 @@ export function HomePage() {
               ref={treasureTarget}
               className="home-treasure-target"
               aria-label="Rotate treasure chest"
+              data-touched={turns > 0 || undefined}
               hidden={!ready}
               disabled={!ready}
               onClick={turnTreasure}
@@ -194,15 +201,21 @@ export function HomePage() {
               onBlur={() => {
                 motion.current.treasureActive = false;
               }}
-            />
-            <svg
-              className="adventure-waves"
-              viewBox="0 0 600 280"
-              fill="none"
-              aria-hidden="true"
             >
-              <path d="M20 190 Q70 160 120 190 T220 190 T320 190 T420 190 T520 190 T620 190 M90 225 Q130 205 170 225 T250 225 T330 225 T410 225 T490 225" />
-            </svg>
+              <svg
+                className="treasure-pin"
+                viewBox="0 0 36 48"
+                aria-hidden="true"
+              >
+                <path
+                  d="M18 45C15 36 3 28 3 18a15 15 0 0 1 30 0c0 10-12 18-15 27Z"
+                  fill="var(--astro-dust)"
+                  stroke="var(--night)"
+                  strokeWidth="2.5"
+                />
+                <path d="m18 9 8 9-8 9-8-9Z" fill="var(--night)" />
+              </svg>
+            </button>
           </div>
           {unavailable && (
             <p className="adventure-unavailable" role="status">
@@ -210,35 +223,40 @@ export function HomePage() {
             </p>
           )}
         </section>
-        <div
-          id="how-it-works"
-          className="home-process"
-          aria-label="The invention cycle"
-        >
-          {moments.map(({ id, title, text }) => (
-            <section
-              key={id}
-              className={`home-moment moment-${id}`}
-              data-home-section={id}
-              aria-labelledby={`${id}-heading`}
-            >
-              {id === "test" && <HomeLandscape variant="test" />}
-              <div className="moment-copy">
-                <h2 id={`${id}-heading`} className="home-scroll-title">
-                  {title}
-                </h2>
-                <p>{text}</p>
+        <section className="home-process" aria-labelledby="cycle-heading">
+          <div id="how-it-works" className="cycle-presentation">
+            <h2 id="cycle-heading">Invention Cycle</h2>
+            <p className="sr-only">
+              Imagine, Build, Test, Improve, then Imagine again
+            </p>
+            <div className="cycle-viewport">
+              <div className="cycle-world" data-home-cycle>
+                <CycleDrawing />
+                {CYCLE_STAGES.map(({ id, title, text, x, y }) => (
+                  <section
+                    key={id}
+                    className={`home-moment moment-${id} ${x < 0 ? "moment-left" : "moment-right"}`}
+                    style={{ "--stage-x": x, "--stage-y": y } as CSSProperties}
+                    data-home-section={id}
+                    aria-labelledby={`${id}-heading`}
+                  >
+                    <div className="moment-copy">
+                      <h3 id={`${id}-heading`}>{title}</h3>
+                      <p>{text}</p>
+                    </div>
+                    <div className="moment-visual">
+                      {art(
+                        id,
+                        `${title}: an idea changing through modular pieces`,
+                      )}
+                    </div>
+                  </section>
+                ))}
+                <LogoMark className="cycle-logo" size={96} label="KITA" />
               </div>
-              <div className="moment-visual">
-                <ProcessDrawing moment={id} />
-                {art(
-                  id,
-                  `${title}: an illustration of an idea changing, using the same modular pieces`,
-                )}
-              </div>
-            </section>
-          ))}
-        </div>
+            </div>
+          </div>
+        </section>
         <section className="home-ecosystem" aria-labelledby="beyond-heading">
           <div className="ecosystem-intro">
             <h2 id="beyond-heading">
@@ -251,6 +269,19 @@ export function HomePage() {
               your budget or experience, there’s room to invent.
             </p>
           </div>
+          <svg
+            className="ecosystem-wave"
+            preserveAspectRatio="none"
+            viewBox="0 0 1200 40"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              data-divider-draw
+              vectorEffect="non-scaling-stroke"
+              d="M0 20Q30 2 60 20T120 20T180 20T240 20T300 20T360 20T420 20T480 20T540 20T600 20T660 20T720 20T780 20T840 20T900 20T960 20T1020 20T1080 20T1140 20T1200 20"
+            />
+          </svg>
           <div className="ecosystem-groups">
             <article className="ecosystem-tools">
               <h3>Tools &amp; places</h3>
@@ -280,6 +311,7 @@ export function HomePage() {
           data-home-section="invitation"
           aria-labelledby="invitation-heading"
         >
+          <HomeLandscape variant="closing" />
           <div>
             <h2 id="invitation-heading">
               Where will your

@@ -1,46 +1,96 @@
-export function HomeLandscape({ variant }: { variant: "voyage" | "test" }) {
+function SkyIllustration() {
+  return (
+    <g className="landscape-clouds" fill="var(--off-white)">
+      <g className="landscape-cloud landscape-cloud-one">
+        <path d="M0 95q0-15 20-15 12-25 34-12 23-5 28 13 22 0 22 14z" />
+      </g>
+      <g className="landscape-cloud landscape-cloud-two">
+        <path d="M0 143q0-15 20-15 12-25 34-12 23-5 28 13 22 0 22 14z" />
+      </g>
+      <g className="landscape-cloud landscape-cloud-three">
+        <path d="M0 55q0-12 16-12 10-20 27-10 19-4 23 11 18 0 18 11z" />
+      </g>
+    </g>
+  );
+}
+
+export function HomeLandscape({
+  variant,
+}: {
+  variant: "opening" | "voyage" | "closing";
+}) {
+  if (variant === "voyage")
+    return (
+      <div className="home-landscape landscape-voyage" aria-hidden="true">
+        <svg
+          className="voyage-sky"
+          viewBox="0 0 1200 280"
+          preserveAspectRatio="none"
+        >
+          <SkyIllustration />
+        </svg>
+        <svg
+          className="voyage-sea"
+          viewBox="0 0 1200 360"
+          preserveAspectRatio="none"
+        >
+          <path fill="var(--cyan)" d="M0 5Q300-10 600 5T1200 0V360H0Z" />
+          <path
+            fill="var(--turquoise)"
+            opacity="0.3"
+            d="M0 140Q400 110 700 145T1200 130V360H0Z"
+          />
+          <g className="landscape-far-island">
+            <path fill="var(--jade)" d="m1010 5 37-56 25 17 29-43 53 82z" />
+            <path
+              fill="var(--honeycomb)"
+              d="M980 10q105-24 210 0-109 15-210 0"
+            />
+          </g>
+          <path fill="var(--honeycomb)" d="M0 285Q95 277 156 323T310 360H0Z" />
+        </svg>
+      </div>
+    );
   return (
     <svg
       className={`home-landscape landscape-${variant}`}
       viewBox="0 0 1200 640"
-      preserveAspectRatio="xMidYMax slice"
+      preserveAspectRatio="none"
       aria-hidden="true"
       focusable="false"
     >
-      <g className="landscape-clouds" fill="var(--slate)">
-        <path d="M50 224q0-22 27-22 12-36 42-18 30-7 38 20 29 0 29 20z" />
-        <path d="M865 173q5-25 32-20 11-40 46-20 30-5 32 22 30-2 35 18z" />
-      </g>
-      <path
-        fill="var(--lazuli)"
-        d="M0 376Q175 344 355 368T736 362T1200 370V640H0Z"
-      />
-      <g className="landscape-far-island">
-        <path
-          fill="var(--slate)"
-          d="M760 373 803 316 831 327 866 268 905 317 923 312 972 373Z"
-        />
-        <path
-          fill="var(--jade)"
-          d="m800 353 31-26 35-59 39 49 18-5 19 30-53-9-32 23z"
-        />
-        <path fill="var(--honeycomb)" d="M741 375q120-31 249 0-124 21-249 0" />
-      </g>
-      <path
-        fill="var(--ocean)"
-        d="M0 448Q202 415 440 451T850 436T1200 448V640H0Z"
-      />
-      <g className="landscape-coast">
-        <path fill="var(--honeycomb)" d="M0 511Q103 484 192 539T403 640H0Z" />
-        <path fill="var(--jade)" d="M0 523Q95 510 169 556T330 640H0Z" />
-        <path fill="var(--dark-oak)" d="m91 578 18-178 10 2-8 186z" />
-        <path
-          fill="var(--jade)"
-          d="m114 404-65-27-38 17 57 2-34 28 52-8 28-9 40 27 42-2-37-23 47-10-40-19z"
-        />
-        <path fill="var(--peach)" d="m1063 640 23-58 20 29 19-62 24 91z" />
-        <path fill="var(--slate)" d="m1090 640 55-92 55 20v72z" />
-      </g>
+      {variant === "opening" ? (
+        <>
+          <path
+            fill="var(--ocean-sky)"
+            opacity="0.18"
+            d="M0 400Q300 290 600 400T1200 385V640H0Z"
+          />
+          <path
+            fill="var(--ocean-blue)"
+            opacity="0.3"
+            d="M0 480Q300 390 600 460T1200 440V640H0Z"
+          />
+        </>
+      ) : (
+        <>
+          <SkyIllustration />
+          <path fill="var(--cyan)" d="M0 280Q300 265 600 280T1200 275V640H0Z" />
+          <path
+            fill="var(--turquoise)"
+            opacity="0.3"
+            d="M0 420Q400 390 700 425T1200 410V640H0Z"
+          />
+          <g className="landscape-far-island">
+            <path fill="var(--jade)" d="m1010 275 37-56 25 17 29-43 53 82z" />
+            <path
+              fill="var(--honeycomb)"
+              d="M980 280q105-24 210 0-109 15-210 0"
+            />
+          </g>
+          <path fill="var(--honeycomb)" d="M0 565Q95 557 156 603T310 640H0Z" />
+        </>
+      )}
     </svg>
   );
 }

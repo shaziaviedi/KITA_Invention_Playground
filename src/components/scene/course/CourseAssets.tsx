@@ -49,6 +49,7 @@ function createAssets() {
   };
   const colors = {
     sand: palette.honeycomb,
+    flag: palette["astro-dust"],
     grass: palette.jade,
     wood: palette["dark-oak"],
     stone: palette.lazuli,

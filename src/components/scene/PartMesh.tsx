@@ -6,7 +6,7 @@ import {
   partRing,
   partWedge,
 } from "./PartAssets";
-import { getPartDefinition } from "../../parts/catalog";
+import { getPartDefinition, partDisplayColor } from "../../parts/catalog";
 import type { PartKind, Vec3 } from "../../state/types";
 import { palette } from "../../styles/palette";
 import { Treasure } from "./Treasure";
@@ -27,7 +27,7 @@ export function PartMesh({
   const assets = usePartAssets();
   const definition = getPartDefinition(kind);
   const [x, y, z] = definition.size;
-  const shade = invalid ? palette.danger : (color ?? definition.color);
+  const shade = invalid ? palette.danger : partDisplayColor(kind, color);
   const material = (tint = shade) =>
     assets.material({
       color: tint,

@@ -80,7 +80,7 @@ export function Scenery({ item }: { item: DecorationDefinition }) {
             scale={[0.15, 6, 0.15]}
           />
           <CourseMesh
-            shade="sand"
+            shade="flag"
             position={[1.3, 4.7, 0]}
             scale={[2.6, 1.7, 0.1]}
           />

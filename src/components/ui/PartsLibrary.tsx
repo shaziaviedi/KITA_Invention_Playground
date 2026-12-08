@@ -1,3 +1,4 @@
+import { SelectControl } from "./SelectControl";
 import { useEffect, useRef, useState } from "react";
 import { Anchor, Plus, Search } from "lucide-react";
 import { PARTS } from "../../parts/catalog";
@@ -63,7 +64,7 @@ export function PartsLibrary() {
       </div>
       <label className="library-filter">
         <span>Show</span>
-        <select
+        <SelectControl
           aria-label="Part category"
           value={category}
           onChange={(event) => setCategory(event.target.value as PartCategory)}
@@ -71,7 +72,7 @@ export function PartsLibrary() {
           {categories.map((c) => (
             <option key={c}>{c}</option>
           ))}
-        </select>
+        </SelectControl>
       </label>
       {dragging && pending && !hasPreview && (
         <div

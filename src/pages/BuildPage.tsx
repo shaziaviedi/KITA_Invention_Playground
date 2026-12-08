@@ -10,6 +10,7 @@ import {
   Link2,
   AlertTriangle,
   MousePointer2,
+  HelpCircle,
 } from "lucide-react";
 import { WorkspaceHeader } from "../components/ui/WorkspaceHeader";
 import { PartsLibrary } from "../components/ui/PartsLibrary";
@@ -57,11 +58,15 @@ export function BuildPage() {
               <button
                 className="snap-toggle"
                 aria-pressed={store.autoSnap}
-                title="Automatically align nearby compatible sockets"
+                title={
+                  store.autoSnap
+                    ? "Turn socket snapping off"
+                    : "Turn socket snapping on"
+                }
                 onClick={store.toggleAutoSnap}
               >
-                <Magnet size={17} />
-                Snap
+                <Magnet size={18} aria-hidden="true" />
+                Snap {store.autoSnap ? "on" : "off"}
               </button>
               <IconButton
                 label="Duplicate selected piece (⌘/Ctrl D)"
@@ -124,6 +129,7 @@ export function BuildPage() {
                   aria-haspopup="dialog"
                   onClick={() => setIntroOpen(true)}
                 >
+                  <HelpCircle size={19} aria-hidden="true" />
                   Show me around
                 </button>
               </div>
