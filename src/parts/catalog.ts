@@ -260,7 +260,7 @@ export const PARTS: PartDefinition[] = [
     name: "Sphere",
     description: "Think outside the box.",
     category: "Shapes",
-    color: palette.peach,
+    color: palette.cyan,
     size: [1, 1, 1],
     mass: 0.08,
     volume: (4 / 3) * Math.PI * 0.5 ** 3 * METERS_PER_UNIT ** 3,

@@ -10,7 +10,7 @@ export function TestPanel() {
   const hasCargo = project.parts.some((p) => p.kind === "treasure");
   return (
     <aside className="test-panel" aria-label="Course and test log">
-      <div className="test-controls">
+      <div className="test-controls" data-tour-target="testing">
         <button
           className="button button-primary test-start"
           disabled={!hasCargo}

@@ -22,12 +22,17 @@ export function TestLog() {
   const selectedIndex = attempts.findIndex((test) => test.id === selectedId);
   const selected = attempts[selectedIndex];
   return (
-    <section className="test-history" aria-labelledby="test-log-heading">
+    <section
+      className="test-history"
+      data-tour-target="history"
+      aria-labelledby="test-log-heading"
+    >
       <h2 id="test-log-heading">Voyage log</h2>
       {attempts.length ? (
         <ol
           ref={list}
           className="test-log"
+
           tabIndex={0}
           aria-label="Attempts in chronological order"
         >

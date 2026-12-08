@@ -31,13 +31,13 @@ export function BuildPage() {
   useEditorKeyboard();
   return (
     <div className="workspace-page">
-      <WorkspaceHeader />
+      <WorkspaceHeader onShowAround={() => setIntroOpen(true)} />
       <main className="build-layout" id="main-content">
         <PartsLibrary />
         <section className="build-workspace" aria-label="Invention workspace">
           <div className="workspace-toolbar">
             <h2 className="workspace-title">Build</h2>
-            <div className="tool-group">
+            <div className="tool-group" data-tour-target="editing">
               <button
                 className="icon-button edit-mode-button"
                 title="Move selected piece (G)"
@@ -95,6 +95,7 @@ export function BuildPage() {
           <PlacementBar />
           <div
             className="build-canvas"
+            data-tour-target="placement"
             data-placement={store.placementFeedback?.state}
             data-dragging={store.libraryDragging || undefined}
           >
@@ -120,6 +121,7 @@ export function BuildPage() {
                 <p>Drag a piece here, or choose one from Parts</p>
                 <button
                   className="text-button"
+                  aria-haspopup="dialog"
                   onClick={() => setIntroOpen(true)}
                 >
                   Show me around

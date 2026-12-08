@@ -39,7 +39,9 @@ export function ConnectionPoints({ part }: { part: InventionPart }) {
               ? palette.orchid
               : socket.kind === "cargo"
                 ? palette.violet
-                : palette.cyan;
+                : part.color === palette.cyan
+                  ? palette.honeycomb
+                  : palette.cyan;
         return (
           <group
             key={socket.id}
@@ -66,7 +68,9 @@ export function ConnectionPoints({ part }: { part: InventionPart }) {
                     highlighted
                       ? palette.turquoise
                       : available
-                        ? palette.cyan
+                        ? part.color === palette.cyan
+                          ? palette.honeycomb
+                          : palette.cyan
                         : palette.muted
                   }
                   depthTest={false}

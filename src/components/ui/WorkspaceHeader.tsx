@@ -19,7 +19,11 @@ import { IconButton } from "./IconButton";
 import { Modal } from "./Modal";
 import { useProjectStore } from "../../state/useProjectStore";
 
-export function WorkspaceHeader() {
+export function WorkspaceHeader({
+  onShowAround,
+}: {
+  onShowAround?: () => void;
+}) {
   const store = useProjectStore();
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(store.project.name);
@@ -113,15 +117,25 @@ export function WorkspaceHeader() {
               </IconButton>
             </div>
           )}
-          <IconButton
-            label="Quick introduction"
-            onClick={() => {
-              useSimulationStore.getState().pause();
-              setHelp(true);
-            }}
-          >
-            <HelpCircle size={19} />
-          </IconButton>
+          {onShowAround ? (
+            <button
+              className="text-button workspace-tour-open"
+              aria-haspopup="dialog"
+              onClick={onShowAround}
+            >
+              <HelpCircle size={19} aria-hidden="true" /> Show me around
+            </button>
+          ) : (
+            <IconButton
+              label="Quick introduction"
+              onClick={() => {
+                useSimulationStore.getState().pause();
+                setHelp(true);
+              }}
+            >
+              <HelpCircle size={19} />
+            </IconButton>
+          )}
           <IconButton
             label="Back to home"
             onClick={() => store.navigate("home")}

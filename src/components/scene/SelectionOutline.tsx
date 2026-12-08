@@ -8,8 +8,15 @@ import { usePartAssets } from "./PartAssets";
 export function SelectionOutline({ kind }: { kind: PartKind }) {
   const assets = usePartAssets();
   const material = useMemo(
-    () => new LineBasicMaterial({ color: palette.cyan, depthTest: false }),
-    [],
+    () =>
+      new LineBasicMaterial({
+        color:
+          getPartDefinition(kind).color === palette.cyan
+            ? palette.honeycomb
+            : palette.cyan,
+        depthTest: false,
+      }),
+    [kind],
   );
   useEffect(() => () => material.dispose(), [material]);
   const geometry = assets.geometry(`selection:${kind}`, () => {

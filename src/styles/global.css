@@ -791,15 +791,13 @@ main:focus {
   margin-top: 22px;
 }
 .inventor-guide summary,
-.reflection-editor summary,
-.intro-shortcuts summary {
+.reflection-editor summary {
   cursor: pointer;
   color: var(--interactive);
   width: fit-content;
 }
 .inventor-guide summary:hover,
-.reflection-editor summary:hover,
-.intro-shortcuts summary:hover {
+.reflection-editor summary:hover {
   color: var(--off-white);
 }
 .guide-levels {
@@ -840,54 +838,12 @@ main:focus {
   font-size: var(--text-sm);
   margin-top: 10px;
 }
-.intro-demo {
-  margin: 18px 0 14px;
-}
-.intro-demo svg {
-  width: 100%;
-  height: 180px;
-  background: var(--background);
-}
-.intro-demo text {
-  fill: var(--ink);
-  font: 16px var(--font-body);
-}
-.intro-demo figcaption {
-  font-size: var(--text-sm);
-  color: var(--muted);
-  margin-top: 6px;
-}
-.demo-piece {
-  transition: transform 180ms ease;
-}
-.intro-try {
-  padding: 10px 0;
-}
-.intro-actions {
-  gap: 12px;
-  margin-top: 24px;
-}
-.intro-shortcuts {
-  margin-top: 24px;
-  font-size: var(--text-sm);
-}
-.intro-shortcuts p {
-  margin-top: 12px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .demo-piece {
-    transition: none;
-  }
-}
 @media (max-width: 640px) {
   .header-actions {
     flex-wrap: wrap;
   }
   .inventions-button {
     font-size: var(--text-sm);
-  }
-  .intro-demo svg {
-    height: 150px;
   }
 }
 .file-feedback {

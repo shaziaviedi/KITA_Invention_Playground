@@ -10,6 +10,7 @@ import {
 import { ArrowDown, ArrowUp, ArrowRight } from "lucide-react";
 import { NauticalArt } from "../components/ui/NauticalArt";
 import { Logo } from "../components/ui/Logo";
+import { HomeLandscape } from "../components/home/HomeLandscape";
 import {
   ProcessDrawing,
   type InventionMoment,
@@ -109,10 +110,7 @@ export function HomePage() {
         <nav aria-label="Main navigation">
           <a href="#playground">The adventure</a>
           <a href="#how-it-works">The possibilities</a>
-          <button className="button button-primary" onClick={start}>
-            {startText}
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
+          <a href="#beyond-heading">Beyond the screen</a>
         </nav>
       </header>
       <main id="main-content">
@@ -121,12 +119,15 @@ export function HomePage() {
           data-home-section="opening"
           aria-labelledby="home-title"
         >
-          <h1 id="home-title">KITA</h1>
+          <h1 id="home-title">
+            <span className="hero-wordmark">KITA</span>
+          </h1>
           {art(
             "opening",
             "Floating modular pieces: a buoyant block, panel, sphere and propeller",
           )}
           <div className="opening-copy">
+            <p className="brand-expansion">Kids Inventing Together for All</p>
             <h2>
               Make room for
               <br />
@@ -152,6 +153,7 @@ export function HomePage() {
           data-home-section="voyage"
           aria-labelledby="voyage-heading"
         >
+          <HomeLandscape variant="voyage" />
           <h2 id="voyage-heading" className="home-scroll-title">
             Treasure
             <br />
@@ -162,12 +164,8 @@ export function HomePage() {
               Invent a way to carry stranded treasure through rocks, currents,
               and open sea.
             </p>
-            <button
-              className="button button-primary"
-              onClick={start}
-              aria-label="Build for Treasure Voyage"
-            >
-              Begin your voyage
+            <button className="home-action-link" onClick={start}>
+              Enter Treasure Voyage
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
@@ -224,6 +222,7 @@ export function HomePage() {
               data-home-section={id}
               aria-labelledby={`${id}-heading`}
             >
+              {id === "test" && <HomeLandscape variant="test" />}
               <div className="moment-copy">
                 <h2 id={`${id}-heading`} className="home-scroll-title">
                   {title}
@@ -240,11 +239,7 @@ export function HomePage() {
             </section>
           ))}
         </div>
-        <section
-          className="home-ecosystem"
-          data-home-section="ecosystem"
-          aria-labelledby="beyond-heading"
-        >
+        <section className="home-ecosystem" aria-labelledby="beyond-heading">
           <div className="ecosystem-intro">
             <h2 id="beyond-heading">
               Beyond
@@ -256,39 +251,28 @@ export function HomePage() {
               your budget or experience, there’s room to invent.
             </p>
           </div>
-          <div className="ecosystem-world">
-            {art(
-              "ecosystem",
-              "Connected modular forms representing tools, people and shared knowledge",
-            )}
-            <svg
-              viewBox="0 0 600 380"
-              fill="none"
-              className="ecosystem-connections"
-              aria-hidden="true"
-            >
-              <path
-                data-draw
-                d="M65 84 C210 35 366 35 505 112 S450 326 280 316 S32 210 65 84 Z M65 84 L280 316 L505 112"
-              />
-            </svg>
-          </div>
-          <div className="ecosystem-tools">
-            <h3>Tools</h3>
-            <p>
-              Digital workspaces, shared invention kits, and places to make.
-            </p>
-          </div>
-          <div className="ecosystem-people">
-            <h3>People</h3>
-            <p>Local mentors, educators, and other young inventors.</p>
-          </div>
-          <div className="ecosystem-knowledge">
-            <h3>Knowledge</h3>
-            <p>
-              Open-source projects and shared resources. Learn from an
-              invention, then take it somewhere new.
-            </p>
+          <div className="ecosystem-groups">
+            <article className="ecosystem-tools">
+              <h3>Tools &amp; places</h3>
+              <p>
+                Build with digital tools and shared physical kits. Find room to
+                experiment at a community invention hub.
+              </p>
+            </article>
+            <article className="ecosystem-people">
+              <h3>People</h3>
+              <p>
+                Explore alongside other young inventors, with local mentors and
+                educators to help you keep asking questions.
+              </p>
+            </article>
+            <article className="ecosystem-knowledge">
+              <h3>Shared knowledge</h3>
+              <p>
+                Discover open-source projects, share what you notice, and build
+                on each other’s ideas.
+              </p>
+            </article>
           </div>
         </section>
         <section
@@ -302,8 +286,10 @@ export function HomePage() {
               <br />
               idea take you?
             </h2>
-            <button className="button button-primary" onClick={start}>
-              {startText}
+            <button className="home-action-link" onClick={start}>
+              {hasProject
+                ? "Back to your invention"
+                : "Make something of your own"}
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>

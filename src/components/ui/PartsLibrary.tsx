@@ -43,7 +43,11 @@ export function PartsLibrary() {
         .includes(query.toLowerCase()),
   );
   return (
-    <aside className="parts-library" aria-labelledby="parts-heading">
+    <aside
+      className="parts-library"
+      data-tour-target="parts"
+      aria-labelledby="parts-heading"
+    >
       <h2 id="parts-heading">
         <Anchor size={20} aria-hidden="true" /> Parts
       </h2>

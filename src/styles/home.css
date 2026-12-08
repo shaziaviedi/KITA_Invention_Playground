@@ -44,19 +44,68 @@
 .home-opening {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 12px 0 44px;
+  grid-template-columns: 54% 46%;
+  padding: 12px 0 32px;
 }
 .home-opening h1 {
   position: relative;
   z-index: 3;
-  grid-column: 1 / -1;
+  grid-column: 1;
   grid-row: 1;
-  font-size: clamp(130px, 25vw, 340px);
+  font-size: clamp(130px, 21vw, 300px);
   line-height: 0.85;
   font-weight: 700;
   color: var(--honeycomb);
   pointer-events: none;
+}
+.hero-wordmark {
+  display: inline-block;
+  color: var(--honeycomb);
+  text-shadow: 0 3px 0 var(--lazuli);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero-wordmark {
+    background-image: linear-gradient(
+      172deg,
+      var(--honeycomb) 0% 59%,
+      var(--cyan) 65% 73%,
+      var(--honeycomb) 80% 100%
+    );
+    background-size: 100% 140%;
+    background-position: 0 20%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 3px 0 var(--lazuli));
+  }
+}
+.opening-copy .brand-expansion {
+  margin: 0 0 16px;
+  color: var(--honeycomb);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  max-width: 36ch;
+}
+.home-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 0;
+  color: var(--honeycomb);
+  background: none;
+  border-radius: 0;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.home-action-link:hover {
+  color: var(--off-white);
+  text-decoration-thickness: 2px;
 }
 .home-art {
   min-width: 0;
@@ -66,11 +115,11 @@
 }
 .art-opening {
   height: clamp(380px, 40vw, 520px);
-  width: 68%;
+  width: 100%;
   justify-self: end;
-  grid-column: 1 / -1;
+  grid-column: 2;
   grid-row: 1 / span 2;
-  margin: 58px -20px 0 0;
+  margin: 0;
 }
 .opening-copy {
   position: relative;
@@ -107,7 +156,8 @@
   position: relative;
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
-  padding: 28px 0 24px;
+  padding: 44px 28px 48px;
+  margin: 0 -28px;
   scroll-margin-top: 24px;
 }
 .home-adventure h2 {
@@ -137,8 +187,8 @@
   line-height: 1.25;
   max-width: 23ch;
 }
-.adventure-copy .button {
-  margin-top: 28px;
+.adventure-copy .home-action-link {
+  margin-top: 24px;
 }
 .adventure-world {
   grid-column: 2;
@@ -155,9 +205,26 @@
   inset: 0;
   height: 100%;
   stroke: var(--cyan);
-  stroke-width: 3.5;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   z-index: 0;
   pointer-events: none;
+}
+.home-landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: calc(var(--environment, 1) * 0.7);
+}
+.landscape-test {
+  opacity: calc(var(--environment, 1) * 0.45);
+}
+.landscape-test .landscape-coast {
+  display: none;
 }
 .home-treasure-target {
   position: fixed;
@@ -182,7 +249,7 @@
   color: var(--muted);
 }
 .home-process {
-  padding: 12px 0;
+  padding: 24px 0;
   scroll-margin-top: 24px;
 }
 .home-moment {
@@ -190,16 +257,18 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: center;
   gap: 0;
-  padding: 16px 0;
+  padding: 24px 28px;
+  margin: 0 -28px;
   position: relative;
+  min-height: 360px;
 }
 .moment-copy {
   position: relative;
   z-index: 3;
-  grid-column: 1 / 8;
+  grid-column: 1 / 7;
   grid-row: 1;
   align-self: center;
-  padding: 0 0 0 3%;
+  padding: 0;
 }
 .moment-copy h2 {
   font-size: clamp(64px, 7.8vw, 108px);
@@ -212,36 +281,38 @@
 }
 .moment-visual {
   position: relative;
-  grid-column: 5 / -1;
+  grid-column: 7 / -1;
   grid-row: 1;
-  height: clamp(310px, 32vw, 390px);
+  height: clamp(320px, 29vw, 410px);
   min-width: 0;
 }
 .process-drawing {
   position: absolute;
-  inset: 0 auto auto 2%;
-  width: 72%;
-  height: 88%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 0;
   pointer-events: none;
 }
 .moment-visual .home-art {
   position: absolute;
-  width: 96%;
+  width: 100%;
   height: 100%;
-  right: -3%;
+  right: 0;
   bottom: 0;
 }
 .moment-imagine {
   color: var(--honeycomb);
 }
 .moment-build {
+  background: var(--navy);
   color: var(--jade);
 }
 .moment-test {
   color: var(--violet);
 }
 .moment-improve {
+  background: var(--navy);
   color: var(--peach);
 }
 .drawing-test {
@@ -257,18 +328,15 @@
 }
 .moment-build .moment-visual,
 .moment-improve .moment-visual {
-  grid-column: 1 / 9;
+  grid-column: 1 / 7;
   grid-row: 1;
 }
 .home-ecosystem {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  column-gap: 36px;
-  padding: 32px 0;
+  padding: 56px 0;
+  scroll-margin-top: 24px;
 }
 .ecosystem-intro {
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 40px;
@@ -279,70 +347,49 @@
 .ecosystem-intro h2 {
   font-size: clamp(48px, 6vw, 80px);
   line-height: 1;
+  scroll-margin-top: 32px;
 }
 .ecosystem-intro p {
   max-width: 40ch;
   font-size: 19px;
   color: var(--muted);
 }
-.ecosystem-world {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  position: relative;
-  margin: 12px 120px -20px;
-}
-.art-ecosystem {
-  height: 300px;
-}
-.ecosystem-connections {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  stroke: var(--violet);
-  stroke-width: 3;
-  z-index: 0;
-  pointer-events: none;
-}
-.ecosystem-tools,
-.ecosystem-people,
-.ecosystem-knowledge {
+.ecosystem-groups {
   position: relative;
   z-index: 3;
-  max-width: 30ch;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
 }
-.ecosystem-tools {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: center;
-}
-.ecosystem-people {
-  grid-column: 3;
-  grid-row: 2;
-  align-self: center;
-  justify-self: end;
-}
-.ecosystem-knowledge {
-  grid-column: 2;
-  grid-row: 3;
-  justify-self: center;
-}
-.home-ecosystem h3 {
+.ecosystem-groups h3 {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 25px;
-  color: var(--honeycomb);
+  font-size: 27px;
+  line-height: 1.15;
 }
-.home-ecosystem p:not(.ecosystem-intro p) {
+.ecosystem-tools h3 {
+  color: var(--jade);
+}
+.ecosystem-people h3 {
+  color: var(--cyan);
+}
+.ecosystem-knowledge h3 {
+  color: var(--violet);
+}
+.ecosystem-groups p {
   color: var(--muted);
-  margin-top: 8px;
-  font-size: var(--text-base);
+  margin-top: 14px;
+  max-width: 34ch;
+  line-height: 1.6;
 }
 .home-invitation {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  padding: 32px 0 16px;
+  padding: 24px 0 16px;
   gap: 24px;
 }
 .home-invitation > div:first-child {
@@ -353,11 +400,11 @@
   font-size: clamp(44px, 5.5vw, 72px);
   line-height: 1.05;
 }
-.home-invitation .button {
+.home-invitation .home-action-link {
   margin-top: 24px;
 }
 .art-invitation {
-  height: 280px;
+  height: clamp(340px, 33vw, 440px);
 }
 .home-footer {
   position: relative;
@@ -393,7 +440,20 @@
   opacity: calc(0.8 + var(--reveal, 1) * 0.2);
   transform: translateY(calc((1 - var(--reveal, 1)) * 18px));
 }
+@keyframes wordmark-tide {
+  0%,
+  100% {
+    background-position: 0 20%;
+  }
+  50% {
+    background-position: 0 38%;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .hero-wordmark {
+    animation: wordmark-tide 14s ease-in-out infinite;
+    animation-play-state: var(--wordmark-play, running);
+  }
   .home-opening h1 {
     animation: home-arrival 500ms both;
   }
@@ -424,9 +484,9 @@
     display: none;
   }
   .art-opening {
-    height: 420px;
-    width: 72%;
-    margin: 72px -15px 0 0;
+    height: 380px;
+    width: 100%;
+    margin: 0;
   }
   .opening-copy {
     max-width: 28ch;
@@ -444,13 +504,6 @@
   }
   .moment-copy h2 {
     font-size: clamp(62px, 8vw, 80px);
-  }
-  .ecosystem-world {
-    margin-left: 80px;
-    margin-right: 80px;
-  }
-  .home-ecosystem {
-    column-gap: 20px;
   }
 }
 @media (max-width: 640px) {
@@ -474,11 +527,8 @@
   .home-header nav a {
     display: none;
   }
-  .home-header nav .button {
-    padding: 10px 13px;
-  }
-  .home-header nav .button svg {
-    display: none;
+  .home-header nav a:first-child {
+    display: inline-flex;
   }
   .home-opening {
     padding: 12px 0 28px;
@@ -513,7 +563,8 @@
   }
   .home-adventure {
     grid-template-columns: 1fr;
-    padding: 28px 0;
+    padding: 28px 20px;
+    margin: 0 -20px;
   }
   .home-adventure h2 {
     font-size: clamp(58px, 15vw, 86px);
@@ -538,15 +589,18 @@
     font-size: 28px;
     max-width: 24ch;
   }
-  .adventure-copy .button {
-    margin-top: 22px;
+
+  .home-landscape .landscape-clouds {
+    display: none;
   }
   .home-process {
     padding: 4px 0;
   }
   .home-moment {
     grid-template-columns: 1fr;
-    padding: 18px 0;
+    padding: 24px 20px 12px;
+    margin: 0 -20px;
+    min-height: 0;
     gap: 0;
   }
   .moment-copy {
@@ -584,9 +638,7 @@
     bottom: 0;
   }
   .home-ecosystem {
-    padding: 32px 0;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    padding: 36px 0;
   }
   .ecosystem-intro {
     display: block;
@@ -596,34 +648,20 @@
   }
   .ecosystem-intro p {
     font-size: 17px;
-    margin-top: 22px;
+    margin-top: 20px;
   }
-  .ecosystem-world {
-    grid-row: 2;
-    margin: -10px -20px;
+  .ecosystem-groups {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 24px;
+    padding-top: 24px;
   }
-  .art-ecosystem {
-    height: 230px;
+  .ecosystem-groups h3 {
+    font-size: 25px;
   }
-  .ecosystem-tools {
-    grid-column: 1;
-    grid-row: 3;
-    align-self: start;
-  }
-  .ecosystem-people {
-    grid-column: 2;
-    grid-row: 3;
-    justify-self: start;
-    align-self: start;
-  }
-  .ecosystem-knowledge {
-    grid-column: 1 / -1;
-    grid-row: 4;
-    justify-self: start;
-    max-width: 40ch;
-  }
-  .home-ecosystem h3 {
-    font-size: 23px;
+  .ecosystem-groups p {
+    margin-top: 8px;
+    max-width: 42ch;
   }
   .home-invitation {
     grid-template-columns: 1fr;
@@ -634,10 +672,10 @@
     font-size: 44px;
   }
   .art-invitation {
-    height: 190px;
-    width: 65%;
-    justify-self: end;
-    margin-top: -10px;
+    height: clamp(280px, 78vw, 360px);
+    width: 100%;
+    justify-self: center;
+    margin-top: 4px;
   }
   .home-footer {
     gap: 8px 20px;

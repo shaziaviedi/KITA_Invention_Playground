@@ -11,7 +11,7 @@ export function useEditorKeyboard() {
         target.isContentEditable
       )
         return;
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog[open]:not(.workspace-tour)")) return;
       const store = useProjectStore.getState();
       if (store.view !== "build") return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "d") {

@@ -75,7 +75,13 @@ function WorldMoment({
       treasureTarget.current.hidden = !visible;
     if (!visible || !bounds) return;
     const span: [number, number] =
-      id === "voyage" ? [9, 5.5] : id === "opening" ? [6.5, 5.6] : [4.8, 4];
+      id === "voyage"
+        ? [9, 5.5]
+        : id === "opening"
+          ? [6.5, 5.6]
+          : id === "invitation"
+            ? [4.6, 4]
+            : [4.4, 3.8];
     const frame = homeSceneFrame(bounds, size, span);
     if (anchor.current) {
       anchor.current.position.set(frame.x, frame.y, 0);
@@ -85,27 +91,30 @@ function WorldMoment({
     if (!reduced && motion.current.tabVisible) animation.current.time += dt;
     const time = animation.current.time;
     const p = reduced ? 1 : motion.current.progress[id];
-    const bob = reduced ? 0 : Math.sin(time * 1.15) * 0.08;
+    const bob = reduced
+      ? 0
+      : Math.sin(time * 0.38 + sceneIds.indexOf(id) * 0.9) * 0.018;
     if (group.current) {
       group.current.rotation.y = reduced
         ? 0
         : MathUtils.damp(
             group.current.rotation.y,
-            motion.current.pointer.x * 0.12,
+            motion.current.pointer.x * 0.05,
             5,
             dt,
           );
       group.current.position.y = bob;
     }
     if (id === "voyage" && chest.current) {
-      animation.current.hop = Math.min(1, animation.current.hop + dt / 0.55);
+      animation.current.hop = Math.min(1, animation.current.hop + dt / 0.9);
       chest.current.position.y =
-        0.42 + (reduced ? 0 : Math.sin(animation.current.hop * Math.PI) * 0.3);
+        0.42 +
+        (reduced ? 0 : Math.sin(animation.current.hop * Math.PI) * 0.055);
       const target = 0.25 + (turns * Math.PI) / 2;
       chest.current.rotation.y = reduced
         ? target
         : MathUtils.damp(chest.current.rotation.y, target, 10, dt);
-      const emphasis = motion.current.treasureActive ? 1.35 : 1.2;
+      const emphasis = motion.current.treasureActive ? 1.24 : 1.2;
       chest.current.scale.setScalar(
         reduced ? 1.2 : MathUtils.damp(chest.current.scale.x, emphasis, 8, dt),
       );
@@ -125,8 +134,8 @@ function WorldMoment({
     }
     if (id === "opening" && first.current) {
       first.current.rotation.z =
-        -0.25 + (reduced ? 0 : Math.sin(time * 0.5) * 0.08);
-      first.current.rotation.y = p * 0.6;
+        -0.25 + (reduced ? 0 : Math.sin(time * 0.28) * 0.025);
+      first.current.rotation.y = p * 0.18;
     }
     if (
       (id === "build" || id === "improve") &&
@@ -134,7 +143,7 @@ function WorldMoment({
       second.current &&
       third.current
     ) {
-      const gap = reduced ? 0 : (1 - p) * 1.3;
+      const gap = reduced ? 0 : (1 - p) * 0.6;
       first.current.position.set(-gap, -gap * 0.3, 0);
       second.current.position.set(gap, 0.65 + gap, 0);
       third.current.position.set(
@@ -146,8 +155,8 @@ function WorldMoment({
         id === "improve" ? (p * Math.PI) / 2 : gap * 0.4;
     }
     if (id === "test" && first.current) {
-      first.current.position.x = -1.7 + p * 3.4;
-      first.current.position.z = Math.sin(p * Math.PI) * 0.65;
+      first.current.position.x = -1 + p * 2;
+      first.current.position.z = Math.sin(p * Math.PI) * 0.25;
       first.current.rotation.y = -0.3 + p * 0.6;
     }
   });
@@ -225,24 +234,16 @@ function WorldMoment({
                   <PartMesh kind="wedge" />
                 </group>
               </>
-            ) : id === "ecosystem" ? (
-              <>
-                <group position={[-1.5, 0.6, 0]} rotation={[0, 0.5, 0]}>
-                  <PartMesh kind="block" />
-                </group>
-                <group position={[1.3, 1, 0]} scale={1.2}>
-                  <PartMesh kind="sphere" />
-                </group>
-                <group position={[0.3, -1, 0]} rotation={[0.2, 0.3, 0.2]}>
-                  <PartMesh kind="panel" />
-                </group>
-              </>
             ) : (
               <>
-                <group rotation={[0.3, 0, 0.4]} scale={2.1}>
+                <group
+                  position={[0.45, 0.2, 0]}
+                  rotation={[0.3, 0, 0.4]}
+                  scale={3.3}
+                >
                   <PartMesh kind="propeller" />
                 </group>
-                <group position={[-1.8, -0.6, 0]} scale={0.6}>
+                <group position={[-1.65, -0.95, 0.2]} scale={1.05}>
                   <PartMesh kind="sphere" />
                 </group>
               </>

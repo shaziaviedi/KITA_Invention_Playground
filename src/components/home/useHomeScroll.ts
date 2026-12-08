@@ -9,7 +9,6 @@ export const sceneIds = [
   "build",
   "test",
   "improve",
-  "ecosystem",
   "invitation",
 ] as const;
 export type HomeSceneId = (typeof sceneIds)[number];
@@ -68,6 +67,31 @@ export function useHomeScroll() {
           "--reveal",
           String(reduced ? 1 : Math.min(1, progress * 2.5)),
         );
+        section.style.setProperty(
+          "--environment",
+          String(
+            reduced
+              ? 1
+              : Math.max(
+                  0,
+                  Math.min(
+                    1,
+                    (window.innerHeight - rect.top) /
+                      (window.innerHeight * 0.5),
+                    rect.bottom / (window.innerHeight * 0.4),
+                  ),
+                ),
+          ),
+        );
+        if (id === "opening")
+          section.style.setProperty(
+            "--wordmark-play",
+            motion.current.tabVisible &&
+              rect.bottom > 0 &&
+              rect.top < window.innerHeight
+              ? "running"
+              : "paused",
+          );
         drawings[index].forEach(({ path, length }, order, all) => {
           const drawn = strokeProgress(progress, order, all.length);
           path.style.strokeDasharray =
