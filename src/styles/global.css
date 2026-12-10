@@ -471,6 +471,12 @@ main:focus {
 .modal::backdrop {
   background: var(--background);
 }
+.treasure-reminder {
+  border: var(--border);
+}
+.treasure-reminder::backdrop {
+  background: transparent;
+}
 .modal-heading {
   display: flex;
   align-items: center;

@@ -323,6 +323,12 @@ Builder and course-preview Start Test buttons now show the existing muted unavai
 
 All 164 tests across 26 files, TypeScript, ESLint, and production build pass. Expanded the shared-entry regression to cover Build and Explore Course, selected-only treasure, actual placement/start, removal/rejection, and unchanged editor state on rejection. Private-window Safari checks verified muted/gold appearance, mouse/Enter/Space activation, Escape/close/Back to Build dismissal, focus return, library-selection versus placement, removal, and the course-preview reminder without navigation on activation. No existing saved inventions were altered. Existing large-bundle warnings remain. No Git operations were performed.
 
+## Treasure reminder overlay visibility — December 10, 2026
+
+The native treasure reminder was opening without changing the Build route, but the shared modal's fully opaque backdrop hid the workspace and made it look like a separate page. Added an optional modal class and scoped a clear backdrop plus solid border to the treasure reminder only. The mounted builder, camera, popup copy, focus handling, and dismissal remain unchanged; other dialogs retain their existing appearance.
+
+Safari screenshot verification confirmed the centered reminder over the visible parts library, grid, course preview, and toolbar, with the URL still on Build. Escape, Enter reopening, and Back to Build dismissal returned to the same workspace and restored Start Test focus. All 164 tests, TypeScript, ESLint, and production build pass; existing bundle warnings remain. No Git operations performed.
+
 ## Remaining development
 
 Validate on representative student laptops and touch devices, complete Safari/Firefox coverage, and conduct supervised learner usability studies. Improve project portability with export/import before treating browser storage as durable archival storage. More accurate hull clipping, curved collision shapes, breaking waves, breakable joints, and physical-device adapters are possible later stages, not current capabilities.
