@@ -6,14 +6,14 @@ import { WorkspaceHeader } from "../components/ui/WorkspaceHeader";
 import { CameraHelp } from "../components/ui/CameraHelp";
 import { CourseScene } from "../components/scene/CourseScene";
 import type { CourseCameraMode } from "../components/scene/course/cameraMath";
-import { useProjectStore } from "../state/useProjectStore";
+import { hasPlacedTreasure, useProjectStore } from "../state/useProjectStore";
 import { useSimulationStore } from "../state/useSimulationStore";
 import { VoyageControls } from "../components/ui/VoyageControls";
 import { PHYSICS } from "../simulation/constants";
 import { reasonText } from "../simulation/types";
 export function TestPage() {
   const navigate = useProjectStore((s) => s.navigate);
-  const project = useProjectStore((s) => s.project);
+  const hasCargo = useProjectStore(hasPlacedTreasure);
   const status = useSimulationStore((s) => s.status);
   const snapshot = useSimulationStore((s) => s.snapshot);
   const tests = useProjectStore((s) => s.tests);
@@ -65,7 +65,6 @@ export function TestPage() {
             : status === "paused"
               ? "Test paused"
               : "Test in progress";
-  const hasCargo = project.parts.some((p) => p.kind === "treasure");
   return (
     <div className="workspace-page">
       <WorkspaceHeader />
@@ -134,6 +133,8 @@ export function TestPage() {
           >
             <button
               className="button button-primary"
+              aria-disabled={!hasCargo || status === "loading"}
+              aria-describedby={!hasCargo ? "course-test-requirement" : undefined}
               disabled={status === "loading"}
               onClick={(event) => {
                 event.currentTarget.focus();
@@ -144,13 +145,13 @@ export function TestPage() {
               {status === "loading"
                 ? "Preparing…"
                 : status === "idle"
-                  ? "Start test"
+                  ? "Start Test"
                   : status === "error"
                     ? "Try test again"
                     : "Restart test"}
             </button>
             {!hasCargo && (
-              <p className="availability">
+              <p className="availability" id="course-test-requirement">
                 Add a treasure chest in Build first.
               </p>
             )}

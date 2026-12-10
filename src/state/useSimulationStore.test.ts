@@ -62,26 +62,46 @@ describe("test session lifecycle", () => {
   });
 });
 
-it("blocks missing or only-previewed treasure at the shared start entry without changing the builder", async () => {
-  const { useProjectStore: projects } = await import("./useProjectStore");
-  const { useSimulationStore: sessions } = await import("./useSimulationStore");
-  projects.getState().navigate("build");
-  projects.getState().addPart("motor");
-  projects.getState().beginPlacement("treasure");
-  const original = projects.getState();
-  await sessions.getState().start();
-  expect(sessions.getState().treasureReminder).toBe(true);
-  expect(sessions.getState().status).toBe("idle");
-  expect(sessions.getState().engine).toBeNull();
-  expect(sessions.getState().request).toBeNull();
-  expect(projects.getState()).toBe(original);
-  sessions.getState().dismissTreasureReminder();
-  expect(sessions.getState().treasureReminder).toBe(false);
-  expect(projects.getState()).toBe(original);
-  projects.getState().addPart("treasure");
-  await sessions.getState().start();
-  expect(sessions.getState().treasureReminder).toBe(false);
-  expect(sessions.getState().status).toBe("running");
-  expect(projects.getState().view).toBe("test");
-  sessions.getState().stop();
-});
+it.each(["build", "test"] as const)(
+  "keeps the %s entry unavailable until treasure is placed, and blocks again after removal",
+  async (view) => {
+    const { hasPlacedTreasure, useProjectStore: projects } =
+      await import("./useProjectStore");
+    const { useSimulationStore: sessions } = await import("./useSimulationStore");
+    projects.getState().navigate(view);
+    projects.getState().addPart("motor");
+    projects.getState().beginPlacement("treasure");
+    expect(hasPlacedTreasure(projects.getState())).toBe(false);
+    const original = projects.getState();
+    await sessions.getState().start();
+    expect(sessions.getState().treasureReminder).toBe(true);
+    expect(sessions.getState().status).toBe("idle");
+    expect(sessions.getState().engine).toBeNull();
+    expect(sessions.getState().request).toBeNull();
+    expect(projects.getState()).toBe(original);
+    sessions.getState().dismissTreasureReminder();
+    expect(sessions.getState().treasureReminder).toBe(false);
+    expect(projects.getState()).toBe(original);
+    projects.getState().addPart("treasure");
+    expect(hasPlacedTreasure(projects.getState())).toBe(true);
+    await sessions.getState().start();
+    expect(sessions.getState().treasureReminder).toBe(false);
+    expect(sessions.getState().status).toBe("running");
+    expect(projects.getState().view).toBe("test");
+    sessions.getState().stop();
+    projects.getState().navigate(view);
+    const treasure = projects.getState().project.parts.find(
+      (part) => part.kind === "treasure",
+    )!;
+    projects.getState().select(treasure.id);
+    projects.getState().removeSelected();
+    expect(hasPlacedTreasure(projects.getState())).toBe(false);
+    const afterRemoval = projects.getState();
+    await sessions.getState().start();
+    expect(sessions.getState().treasureReminder).toBe(true);
+    expect(sessions.getState().status).toBe("idle");
+    expect(sessions.getState().request).toBeNull();
+    expect(sessions.getState().engine).toBeNull();
+    expect(projects.getState()).toBe(afterRemoval);
+  },
+);

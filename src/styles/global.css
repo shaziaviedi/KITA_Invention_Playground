@@ -147,8 +147,12 @@ main:focus {
   background: var(--action);
   color: var(--on-accent);
 }
-.button-primary:not(:disabled):hover {
+.button-primary:not(:disabled):not([aria-disabled="true"]):hover {
   background: var(--action-hover);
+}
+.button-primary[aria-disabled="true"] {
+  background: var(--surface-raised);
+  color: var(--muted);
 }
 .button-outline {
   background: var(--surface-raised);

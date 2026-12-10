@@ -5,7 +5,7 @@ import type {
   SimulationSnapshot,
   TestRequest,
 } from "../simulation/types";
-import { useProjectStore } from "./useProjectStore";
+import { hasPlacedTreasure, useProjectStore } from "./useProjectStore";
 interface SimulationStore {
   engine: VoyageSimulation | null;
   request: TestRequest | null;
@@ -59,11 +59,12 @@ export const useSimulationStore = create<SimulationStore>((set, get) => {
     treasureReminder: false,
     dismissTreasureReminder: () => set({ treasureReminder: false }),
     start: async () => {
-      const project = useProjectStore.getState().project;
-      if (!project.parts.some((part) => part.kind === "treasure")) {
+      const projectState = useProjectStore.getState();
+      if (!hasPlacedTreasure(projectState)) {
         set({ treasureReminder: true });
         return;
       }
+      const project = projectState.project;
       set({ treasureReminder: false });
       get().stop();
       const request: TestRequest = {

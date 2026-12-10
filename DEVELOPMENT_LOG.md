@@ -317,6 +317,12 @@ Desktop Safari: compared the homepage before/after, inspected the full cycle wit
 
 Remaining concerns: the project store and global stylesheet are still sizeable, but splitting their action closures and cascade solely for line count would add regression risk. Retained separate camera/popover implementations where lifecycle and interaction behavior differ. Existing Three.js/Rapier bundle-size warnings remain; no dependency upgrades or chunking changes were made. No Git operations were performed; changes remain uncommitted.
 
+## Clear Start Test availability — December 10, 2026
+
+Builder and course-preview Start Test buttons now show the existing muted unavailable colors and aria-disabled state when no treasure chest is placed. They remain clickable and keyboard-focusable for the existing instructional reminder. Gold appearance and normal hover return immediately after placement; removal restores the unavailable state. One project-store selector supplies both views and the simulation start guard, so pending library placement cannot bypass the requirement. Popup copy, dismissal, focus restoration, physics, and building mechanics are unchanged. Loading retains its existing native disabled protection.
+
+All 164 tests across 26 files, TypeScript, ESLint, and production build pass. Expanded the shared-entry regression to cover Build and Explore Course, selected-only treasure, actual placement/start, removal/rejection, and unchanged editor state on rejection. Private-window Safari checks verified muted/gold appearance, mouse/Enter/Space activation, Escape/close/Back to Build dismissal, focus return, library-selection versus placement, removal, and the course-preview reminder without navigation on activation. No existing saved inventions were altered. Existing large-bundle warnings remain. No Git operations were performed.
+
 ## Remaining development
 
 Validate on representative student laptops and touch devices, complete Safari/Firefox coverage, and conduct supervised learner usability studies. Improve project portability with export/import before treating browser storage as durable archival storage. More accurate hull clipping, curved collision shapes, breaking waves, breakable joints, and physical-device adapters are possible later stages, not current capabilities.

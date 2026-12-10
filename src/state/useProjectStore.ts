@@ -111,6 +111,9 @@ interface ProjectStore {
   redo: () => void;
   clear: () => boolean;
 }
+export const hasPlacedTreasure = (state: Pick<ProjectStore, "project">) =>
+  state.project.parts.some((part) => part.kind === "treasure");
+
 const idlePlacement: Pick<
   ProjectStore,
   "libraryDragging" | "placementFeedback" | "placementKind" | "placementTargets"

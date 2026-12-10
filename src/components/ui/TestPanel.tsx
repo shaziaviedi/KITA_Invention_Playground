@@ -1,18 +1,18 @@
 import { NauticalArt } from "./NauticalArt";
 import { Play } from "lucide-react";
 import { CourseScene } from "../scene/CourseScene";
-import { useProjectStore } from "../../state/useProjectStore";
+import { hasPlacedTreasure, useProjectStore } from "../../state/useProjectStore";
 import { useSimulationStore } from "../../state/useSimulationStore";
 import { TestLog } from "./TestLog";
 export function TestPanel() {
   const navigate = useProjectStore((s) => s.navigate);
-  const project = useProjectStore((s) => s.project);
-  const hasCargo = project.parts.some((p) => p.kind === "treasure");
+  const hasCargo = useProjectStore(hasPlacedTreasure);
   return (
     <aside className="test-panel" aria-label="Course and test log">
       <div className="test-controls" data-tour-target="testing">
         <button
           className="button button-primary test-start"
+          aria-disabled={!hasCargo}
           aria-describedby={!hasCargo ? "test-requirement" : undefined}
           onClick={(event) => {
             event.currentTarget.focus();
@@ -20,7 +20,7 @@ export function TestPanel() {
           }}
         >
           <Play size={16} />
-          Start test
+          Start Test
         </button>
         {!hasCargo && (
           <p className="availability" id="test-requirement">
