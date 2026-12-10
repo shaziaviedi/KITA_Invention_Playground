@@ -219,3 +219,107 @@ it.each([
     ).toBe(true);
   },
 );
+
+it("reconnects an already placed propeller to a floor-mounted drive with clearance", () => {
+  const motor = part("motor", [0, 0.375, 0]);
+  const propeller = part("propeller", [4, 0.6, 0]);
+  const assembly = { parts: [motor, propeller], connections: [] };
+  const result = resolveConnectedTransform(assembly, propeller.id, {
+    position: [0, 0.375, 0.625],
+    rotation: [0, Math.PI / 2, 0],
+  });
+  expect(result.error).toBeNull();
+  expect(result.snapped).toBe(true);
+  expect(partBounds(result.part).min.y).toBeCloseTo(0);
+  expect(poweredPropeller(propeller.id, result.assembly!)?.id).toBe(motor.id);
+});
+
+it.each<Vec3>([
+  [0, 0, 0],
+  [0, Math.PI / 2, 0],
+  [0.4, 0.7, -0.3],
+  [Math.PI / 2, 0.4, 0],
+])(
+  "repositions an existing propeller onto a floor-level rotated module (%s, %s, %s)",
+  (...rotation) => {
+    const motor = part("motor", [0, 0, 0], rotation as Vec3);
+    motor.position[1] = -partBounds(motor).min.y;
+    const loose = part("propeller", [5, 2, 5]);
+    const assembly = { parts: [motor, loose], connections: [] };
+    const output = worldSocket(
+      motor,
+      getPartDefinition("motor").sockets.find((s) => s.id === "drive")!,
+    );
+    const result = resolveConnectedTransform(assembly, loose.id, {
+      position: output.position
+        .clone()
+        .addScaledVector(output.normal, 0.225)
+        .toArray() as Vec3,
+      rotation: [0.8, -0.4, 0.3],
+    });
+    expect(result.error).toBeNull();
+    expect(result.snapped).toBe(true);
+    expect(
+      result.assembly!.parts.every((p) => partBounds(p).min.y >= -1e-8),
+    ).toBe(true);
+    expect(
+      result.connections.every((c) =>
+        connectionIsValid(c, result.assembly!.parts),
+      ),
+    ).toBe(true);
+    expect(poweredPropeller(loose.id, result.assembly!)?.id).toBe(motor.id);
+  },
+);
+
+it("lifts the target's connected structure when reconnecting a loose propeller", () => {
+  const motor = part("motor", [0, 0.375, 0]);
+  const base = alignToSocket(
+    part("beam", [4, 1, 0]),
+    { parts: [motor], connections: [] },
+    { partId: motor.id, socketId: "left" },
+  ).assembly!;
+  const loose = part("propeller", [5, 0.6, 0]);
+  const assembly = { ...base, parts: [...base.parts, loose] };
+  const before = structuredClone(assembly);
+  const result = resolveConnectedTransform(assembly, loose.id, {
+    position: [0, 0.375, 0.625],
+    rotation: [0, 0, 0],
+  });
+  expect(result.error).toBeNull();
+  expect(result.connections).toHaveLength(2);
+  for (const original of base.parts)
+    expect(
+      result.assembly!.parts.find((p) => p.id === original.id)!.position[1] -
+        original.position[1],
+    ).toBeCloseTo(0.225);
+  expect(
+    result.connections.every((c) =>
+      connectionIsValid(c, result.assembly!.parts),
+    ),
+  ).toBe(true);
+  expect(assembly).toEqual(before);
+  const noSnap = resolveConnectedTransform(
+    assembly,
+    loose.id,
+    { position: [0, 0.375, 0.625], rotation: [0, 0, 0] },
+    false,
+  );
+  expect(noSnap.error).toContain("above");
+  expect(noSnap.snapped).toBe(false);
+});
+
+it("rejects clearance lifts blocked by other pieces without mutating the assembly", () => {
+  const motor = part("motor", [0, 0.375, 0]);
+  const obstacle = part("beam", [0, 0.95, 0]);
+  const loose = part("propeller", [5, 0.6, 0]);
+  const assembly = { parts: [motor, obstacle, loose], connections: [] };
+  const before = structuredClone(assembly);
+  const result = alignToSocket(loose, assembly, {
+    partId: motor.id,
+    socketId: "drive",
+  });
+  expect(result.error).toBeTruthy();
+  expect(result.snapped).toBe(false);
+  expect(result.connections).toEqual([]);
+  expect(assembly).toEqual(before);
+});

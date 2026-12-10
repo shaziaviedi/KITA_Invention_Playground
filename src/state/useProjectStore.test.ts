@@ -289,13 +289,11 @@ it("clears snap targets immediately without cancelling placement or changing the
   store.getState().beginPlacement("buoyant-block", true);
   const target = store.getState().placementTargets[0];
   expect(target).toBeDefined();
-  store
-    .getState()
-    .previewPlacement({
-      state: "snapped",
-      message: "Release to connect",
-      target,
-    });
+  store.getState().previewPlacement({
+    state: "snapped",
+    message: "Release to connect",
+    target,
+  });
   const before = structuredClone(store.getState().project);
   const historyLength = store.getState().past.length;
   store.getState().toggleAutoSnap();
@@ -362,4 +360,48 @@ it("preserves existing socket links and rigid-group movement when Snap is disabl
   const moved = store.getState().project.parts;
   expect(moved[1].position[0] - moved[0].position[0]).toBeCloseTo(2);
   expect(moved[1].position[1]).toBeCloseTo(moved[0].position[1]);
+});
+
+it("saves, reloads, moves, and detaches a drive reconnected after grid placement", async () => {
+  const { useProjectStore: store } = await import("./useProjectStore");
+  const { prepareAssembly } = await import("../simulation/physics/assembly");
+  store.getState().addPart("motor");
+  const motor = store.getState().project.parts[0];
+  store.getState().placePart("propeller", [5, 0.6, 0]);
+  const propellerId = store.getState().selectedId!;
+  const before = structuredClone(store.getState().project);
+  expect(
+    store.getState().updatePart(propellerId, { position: [0, 0.375, 0.625] }),
+  ).toBe(true);
+  const attached = structuredClone(store.getState().project);
+  expect(prepareAssembly(attached).build.poweredPropellers).toBe(1);
+  store.getState().undo();
+  expect(store.getState().project.parts).toEqual(before.parts);
+  store.getState().redo();
+  expect(store.getState().project.parts).toEqual(attached.parts);
+  expect(
+    store
+      .getState()
+      .updatePart(motor.id, { position: [2, 3, 1], rotation: [0.3, 0.7, 0.2] }),
+  ).toBe(true);
+  const moved = structuredClone(store.getState().project);
+  store.getState().saveInvention();
+  vi.resetModules();
+  const { useProjectStore: restored } = await import("./useProjectStore");
+  expect(restored.getState().project).toEqual(moved);
+  expect(
+    prepareAssembly(restored.getState().project).build.poweredPropellers,
+  ).toBe(1);
+  restored.getState().select(propellerId);
+  restored.getState().disconnectSelected();
+  expect(
+    prepareAssembly(restored.getState().project).build.poweredPropellers,
+  ).toBe(0);
+  restored.getState().toggleAutoSnap();
+  expect(
+    restored.getState().updatePart(propellerId, { position: [6, 2, 5] }),
+  ).toBe(true);
+  expect(
+    restored.getState().project.parts.find((p) => p.id === motor.id),
+  ).toEqual(moved.parts.find((p) => p.id === motor.id));
 });

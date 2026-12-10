@@ -53,6 +53,19 @@ export function resolveConnectedTransform(
   const ids = connectedPartIds(id, assembly);
   const moved = moveConnectedParts(assembly, id, transform);
   const candidate = moved.parts.find((p) => p.id === id)!;
+  if (ids.size === 1) {
+    const placement = resolvePlacement(candidate, moved, snap);
+    const result = placement.assembly ?? moved;
+    const connections = reconcileConnections(
+      result.parts,
+      placement.connections,
+    );
+    return {
+      ...placement,
+      connections,
+      assembly: { parts: result.parts, connections },
+    };
+  }
   const staticAssembly = {
     parts: assembly.parts.filter((p) => !ids.has(p.id)),
     connections: assembly.connections,

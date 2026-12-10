@@ -55,3 +55,10 @@ describe("interface palette contrast", () => {
     ).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+it("keeps the brighter green and purple ecosystem headings readable", () => {
+  for (const ink of [palette["jade-ink"], palette["violet-ink"]]) {
+    for (const surface of [palette.night, palette.navy, palette.slate])
+      expect(contrast(ink, surface)).toBeGreaterThanOrEqual(4.5);
+  }
+});

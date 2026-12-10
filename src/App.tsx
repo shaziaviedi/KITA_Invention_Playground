@@ -2,6 +2,7 @@ import { connectBrowserNavigation } from "./state/browserNavigation";
 import { useSimulationStore } from "./state/useSimulationStore";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { HomePage } from "./pages/HomePage";
+import { Modal } from "./components/ui/Modal";
 import { useProjectStore } from "./state/useProjectStore";
 const BuildPage = lazy(() =>
   import("./pages/BuildPage").then((m) => ({ default: m.BuildPage })),
@@ -11,6 +12,10 @@ const TestPage = lazy(() =>
 );
 export default function App() {
   const view = useProjectStore((s) => s.view);
+  const treasureReminder = useSimulationStore((s) => s.treasureReminder);
+  const dismissTreasureReminder = useSimulationStore(
+    (s) => s.dismissTreasureReminder,
+  );
   const previous = useRef(view);
   useEffect(connectBrowserNavigation, []);
   useEffect(() => {
@@ -52,6 +57,28 @@ export default function App() {
           <TestPage />
         )}
       </Suspense>
+      {treasureReminder && (
+        <Modal
+          title="Don't forget the treasure!"
+          onClose={dismissTreasureReminder}
+        >
+          <p>
+            Add a treasure chest to your invention before starting the voyage.
+          </p>
+          <div className="modal-actions">
+            <button
+              className="button button-primary"
+              onClick={() => {
+                dismissTreasureReminder();
+                if (useProjectStore.getState().view !== "build")
+                  useProjectStore.getState().navigate("build");
+              }}
+            >
+              Back to Build
+            </button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

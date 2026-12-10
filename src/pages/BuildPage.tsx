@@ -1,3 +1,4 @@
+import { BuildingHints } from "../components/ui/BuildingHints";
 import { Onboarding } from "../components/ui/Onboarding";
 import { useState } from "react";
 import {
@@ -83,6 +84,7 @@ export function BuildPage() {
                 <Trash2 size={17} />
               </IconButton>
             </div>
+            <BuildingHints />
             <div
               className="camera-tools"
               role="group"

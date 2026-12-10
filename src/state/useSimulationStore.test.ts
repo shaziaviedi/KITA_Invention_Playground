@@ -17,7 +17,7 @@ describe("test session lifecycle", () => {
       project: { ...projects.getState().project, ...voyageFixture() },
     });
     const original = structuredClone(projects.getState().project);
-    await sessions.getState().start(original);
+    await sessions.getState().start();
     expect(projects.getState().view).toBe("test");
     expect(sessions.getState().status).toBe("running");
     sessions.getState().advance(0.2);
@@ -30,7 +30,7 @@ describe("test session lifecycle", () => {
     expect(sessions.getState().engine!.snapshot.elapsed).toBeGreaterThan(
       elapsed,
     );
-    await sessions.getState().start(original);
+    await sessions.getState().start();
     expect(sessions.getState().snapshot!.elapsed).toBe(0);
     expect(projects.getState().tests).toHaveLength(1);
     sessions.getState().stop();
@@ -46,17 +46,42 @@ describe("test session lifecycle", () => {
     const cargo = assembly.parts.find((p) => p.kind === "treasure")!;
     cargo.position = [10, 0.35, 0];
     const project = { ...projects.getState().project, ...assembly };
-    await sessions.getState().start(project);
+    projects.setState({ project });
+    await sessions.getState().start();
     for (let i = 0; i < 40; i++) sessions.getState().advance(0.1);
     expect(sessions.getState().status).toBe("finished");
     expect(projects.getState().tests).toHaveLength(1);
     expect(projects.getState().tests[0].outcome).toBe("failure");
     sessions.getState().stop();
     expect(projects.getState().tests).toHaveLength(1);
-    const pending = sessions.getState().start(project);
+    const pending = sessions.getState().start();
     sessions.getState().stop();
     await pending;
     expect(sessions.getState().engine).toBeNull();
     expect(sessions.getState().status).toBe("idle");
   });
+});
+
+it("blocks missing or only-previewed treasure at the shared start entry without changing the builder", async () => {
+  const { useProjectStore: projects } = await import("./useProjectStore");
+  const { useSimulationStore: sessions } = await import("./useSimulationStore");
+  projects.getState().navigate("build");
+  projects.getState().addPart("motor");
+  projects.getState().beginPlacement("treasure");
+  const original = projects.getState();
+  await sessions.getState().start();
+  expect(sessions.getState().treasureReminder).toBe(true);
+  expect(sessions.getState().status).toBe("idle");
+  expect(sessions.getState().engine).toBeNull();
+  expect(sessions.getState().request).toBeNull();
+  expect(projects.getState()).toBe(original);
+  sessions.getState().dismissTreasureReminder();
+  expect(sessions.getState().treasureReminder).toBe(false);
+  expect(projects.getState()).toBe(original);
+  projects.getState().addPart("treasure");
+  await sessions.getState().start();
+  expect(sessions.getState().treasureReminder).toBe(false);
+  expect(sessions.getState().status).toBe("running");
+  expect(projects.getState().view).toBe("test");
+  sessions.getState().stop();
 });

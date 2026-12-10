@@ -1,8 +1,10 @@
 export const palette = {
   jade: "#80957A",
+  "jade-ink": "#ADBBA6",
   lazuli: "#203864",
   honeycomb: "#F5BE60",
   violet: "#AFA6CB",
+  "violet-ink": "#C1BAD4",
   orchid: "#A42670",
   peach: "#E59470",
   "astro-dust": "#985454",

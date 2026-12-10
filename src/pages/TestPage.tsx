@@ -33,10 +33,12 @@ export function TestPage() {
     status === "idle" ? "overview" : "follow",
   );
   const [resetKey, setResetKey] = useState(0);
-  const start = () => {
-    setCameraMode("follow");
-    setResetKey((n) => n + 1);
-    void useSimulationStore.getState().start(project);
+  const start = async () => {
+    await useSimulationStore.getState().start();
+    if (!useSimulationStore.getState().treasureReminder) {
+      setCameraMode("follow");
+      setResetKey((n) => n + 1);
+    }
   };
   const returnToBuild = () => {
     useSimulationStore.getState().stop();
@@ -132,8 +134,11 @@ export function TestPage() {
           >
             <button
               className="button button-primary"
-              disabled={status === "loading" || !hasCargo}
-              onClick={start}
+              disabled={status === "loading"}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                void start();
+              }}
             >
               {status === "idle" ? <Play size={16} /> : <RotateCcw size={16} />}
               {status === "loading"

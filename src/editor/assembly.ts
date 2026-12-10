@@ -320,12 +320,7 @@ function fitSocket(
   const lifted = new Set<string>();
   const lift = -partBounds(part).min.y;
   // A floor-mounted motor's larger propeller needs clearance; lift its linked structure atomically.
-  if (
-    allowLift &&
-    source.kind === "drive" &&
-    lift > EDITOR.contactInset &&
-    !assembly.parts.some((p) => p.id === candidate.id)
-  ) {
+  if (allowLift && source.kind === "drive" && lift > EDITOR.contactInset) {
     const linked = connectedPartIds(target.part.id, assembly);
     linked.forEach((id) => lifted.add(id));
     others = others.map((p) =>

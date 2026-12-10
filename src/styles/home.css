@@ -548,13 +548,13 @@
   line-height: 1.15;
 }
 .ecosystem-tools h3 {
-  color: var(--jade);
+  color: var(--jade-ink);
 }
 .ecosystem-people h3 {
   color: var(--cyan);
 }
 .ecosystem-knowledge h3 {
-  color: var(--violet);
+  color: var(--violet-ink);
 }
 .ecosystem-groups p {
   color: var(--muted);

@@ -13,9 +13,11 @@ export function TestPanel() {
       <div className="test-controls" data-tour-target="testing">
         <button
           className="button button-primary test-start"
-          disabled={!hasCargo}
           aria-describedby={!hasCargo ? "test-requirement" : undefined}
-          onClick={() => void useSimulationStore.getState().start(project)}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            void useSimulationStore.getState().start();
+          }}
         >
           <Play size={16} />
           Start test

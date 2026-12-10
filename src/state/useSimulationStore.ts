@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import type { Project } from "./types";
 import type { VoyageSimulation } from "../simulation/engine";
 import type {
   Controls,
@@ -14,7 +13,9 @@ interface SimulationStore {
   snapshot: SimulationSnapshot | null;
   controls: Controls;
   error: string | null;
-  start: (project: Project) => Promise<void>;
+  treasureReminder: boolean;
+  dismissTreasureReminder: () => void;
+  start: () => Promise<void>;
   advance: (delta: number) => void;
   setControls: (controls: Controls) => void;
   pause: () => void;
@@ -55,7 +56,15 @@ export const useSimulationStore = create<SimulationStore>((set, get) => {
     snapshot: null,
     controls: { throttle: 0, steer: 0 },
     error: null,
-    start: async (project) => {
+    treasureReminder: false,
+    dismissTreasureReminder: () => set({ treasureReminder: false }),
+    start: async () => {
+      const project = useProjectStore.getState().project;
+      if (!project.parts.some((part) => part.kind === "treasure")) {
+        set({ treasureReminder: true });
+        return;
+      }
+      set({ treasureReminder: false });
       get().stop();
       const request: TestRequest = {
         id: crypto.randomUUID(),

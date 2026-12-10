@@ -57,6 +57,22 @@ export const EditablePart = memo(function EditablePart({
     autoSnap && snapPreview
       ? connectedPartIds(part.id, useProjectStore.getState().project)
       : null;
+  if (previewIds && snapPreview?.assembly) {
+    const originals = useProjectStore.getState().project.parts;
+    for (const next of snapPreview.assembly.parts) {
+      const previous = originals.find((p) => p.id === next.id);
+      if (
+        previous &&
+        (next.position.some(
+          (n, i) => Math.abs(n - previous.position[i]) > 1e-8,
+        ) ||
+          next.rotation.some(
+            (n, i) => Math.abs(n - previous.rotation[i]) > 1e-8,
+          ))
+      )
+        previewIds.add(next.id);
+    }
+  }
   return (
     <>
       <group
