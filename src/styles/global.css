@@ -471,10 +471,10 @@ main:focus {
 .modal::backdrop {
   background: var(--background);
 }
-.treasure-reminder {
+.workspace-popup {
   border: var(--border);
 }
-.treasure-reminder::backdrop {
+.workspace-popup::backdrop {
   background: transparent;
 }
 .modal-heading {

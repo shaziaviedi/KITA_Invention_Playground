@@ -329,6 +329,16 @@ The native treasure reminder was opening without changing the Build route, but t
 
 Safari screenshot verification confirmed the centered reminder over the visible parts library, grid, course preview, and toolbar, with the URL still on Build. Escape, Enter reopening, and Back to Build dismissal returned to the same workspace and restored Start Test focus. All 164 tests, TypeScript, ESLint, and production build pass; existing bundle warnings remain. No Git operations performed.
 
+## Reset confirmation overlay — December 10, 2026
+
+Applied the treasure reminder's visible-workspace overlay to Reset confirmation. Both now share the workspace-popup class with the same solid surface, border, and clear backdrop. Reset's existing confirmation, backup, Undo, and dismissal logic is unchanged; other dialogs retain their existing styling.
+
+Verified in a private Safari window: Reset opens a centered popup over the visible builder without changing the Build route; Keep building and Escape dismiss it while preserving the selected piece. All 164 tests, TypeScript, ESLint, and production build pass, with the existing bundle warnings. Existing saved inventions were untouched; no Git operations performed.
+
+## Your inventions overlay — December 10, 2026
+
+Applied the shared workspace-popup class to Your inventions, matching the clear backdrop and solid popup used by Start Test and Reset. Save, load, new invention, focus handling, and dismissal logic remain unchanged. No Git operations performed.
+
 ## Remaining development
 
 Validate on representative student laptops and touch devices, complete Safari/Firefox coverage, and conduct supervised learner usability studies. Improve project portability with export/import before treating browser storage as durable archival storage. More accurate hull clipping, curved collision shapes, breaking waves, breakable joints, and physical-device adapters are possible later stages, not current capabilities.

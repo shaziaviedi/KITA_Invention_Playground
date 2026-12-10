@@ -60,7 +60,7 @@ export default function App() {
       {treasureReminder && (
         <Modal
           title="Don't forget the treasure!"
-          className="treasure-reminder"
+          className="workspace-popup"
           onClose={dismissTreasureReminder}
         >
           <p>

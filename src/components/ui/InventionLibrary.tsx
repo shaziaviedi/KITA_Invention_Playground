@@ -8,7 +8,7 @@ export function InventionLibrary({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState("");
   const store = useProjectStore.getState;
   return (
-    <Modal title="Your inventions" onClose={onClose}>
+    <Modal title="Your inventions" className="workspace-popup" onClose={onClose}>
       <p>Saved in this browser, on this device. Changes save as you build.</p>
       <div className="modal-actions library-actions">
         <button

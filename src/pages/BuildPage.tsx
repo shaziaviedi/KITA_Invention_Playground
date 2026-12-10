@@ -169,6 +169,7 @@ export function BuildPage() {
       {clearOpen && (
         <Modal
           title="Reset this invention?"
+          className="workspace-popup"
           onClose={() => setClearOpen(false)}
         >
           <p>
