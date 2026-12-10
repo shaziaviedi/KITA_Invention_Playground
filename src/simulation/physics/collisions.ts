@@ -2,9 +2,10 @@ import RAPIER, { type World, type RigidBody } from "@dimforge/rapier3d-compat";
 import { Euler, Quaternion } from "three";
 import { getPartDefinition, METERS_PER_UNIT } from "../../parts/catalog";
 import type { InventionPart, Vec3 } from "../../state/types";
+import { partShapes } from "../../parts/geometry";
 import { COURSE } from "../course";
 import { courseColliders } from "../courseGeometry";
-import { localPosition, orientation, vector, partShapes } from "./assembly";
+import { localPosition, orientation, vector } from "./assembly";
 export function addCourseColliders(world: World) {
   const ids = new Map<number, string>();
   for (const collider of courseColliders(COURSE)) {

@@ -2,6 +2,7 @@ import { Euler, Quaternion, Vector3 } from "three";
 import { reconcileConnections, poweredPropeller } from "../../editor/assembly";
 import { getPartDefinition, METERS_PER_UNIT } from "../../parts/catalog";
 import type { Assembly, InventionPart, Vec3 } from "../../state/types";
+import { partShapes } from "../../parts/geometry";
 import { inventionBounds, launchPlacement } from "../courseGeometry";
 import type { BuildProperties } from "../types";
 export const vector = (v: Vec3) => new Vector3(...v);
@@ -33,14 +34,6 @@ export function connectedGroups(assembly: Assembly): InventionPart[][] {
     groups.push(assembly.parts.filter((p) => ids.has(p.id)));
   }
   return groups;
-}
-export function partShapes(part: InventionPart) {
-  const definition = getPartDefinition(part.kind);
-  return (
-    definition.collisionBoxes ?? [
-      { size: definition.size, center: [0, 0, 0] as Vec3 },
-    ]
-  );
 }
 function partMassCenter(part: InventionPart) {
   const shapes = partShapes(part);

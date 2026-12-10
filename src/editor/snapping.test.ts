@@ -5,11 +5,11 @@ import type { Assembly, InventionPart, PartKind, Vec3 } from "../state/types";
 import {
   alignToSocket,
   connectionIsValid,
-  partBounds,
   poweredPropeller,
   resolvePlacement,
   worldSocket,
 } from "./assembly";
+import { partBounds } from "../parts/geometry";
 import { resolveConnectedTransform } from "./connectedTransforms";
 function part(
   kind: PartKind,

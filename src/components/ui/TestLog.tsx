@@ -32,7 +32,6 @@ export function TestLog() {
         <ol
           ref={list}
           className="test-log"
-
           tabIndex={0}
           aria-label="Attempts in chronological order"
         >

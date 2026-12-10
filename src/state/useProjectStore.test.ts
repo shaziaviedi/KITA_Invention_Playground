@@ -8,6 +8,34 @@ beforeEach(() => {
   });
 });
 describe("invention state across edits and views", () => {
+  it("clears stale placement feedback on selection, navigation, undo and redo", async () => {
+    const { useProjectStore: store } = await import("./useProjectStore");
+    store.getState().addPart("block");
+    const id = store.getState().project.parts[0].id;
+    const actions = [
+      () => store.getState().select(id),
+      () => store.getState().navigate("build"),
+      () => store.getState().undo(),
+      () => store.getState().redo(),
+    ];
+    for (const action of actions) {
+      store.getState().beginPlacement("beam", true);
+      store.getState().previewPlacement({
+        state: "snapped",
+        message: "Release to connect",
+        target: { partId: id, socketId: "top" },
+      });
+      action();
+      expect(store.getState()).toMatchObject({
+        placementKind: null,
+        libraryDragging: false,
+        placementFeedback: null,
+        placementTargets: [],
+      });
+    }
+    expect(store.getState().project.parts[0].id).toBe(id);
+  });
+
   it("preserves invention identity and geometry when switching views and reloading", async () => {
     const { useProjectStore: store } = await import("./useProjectStore");
     store.getState().addPart("sphere");

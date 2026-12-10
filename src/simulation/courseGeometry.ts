@@ -1,7 +1,7 @@
-import { Box3, Euler, Matrix4, Quaternion, Vector3 } from "three";
+import { Box3, Euler, Matrix4, Vector3 } from "three";
 import type { InventionPart, Vec3 } from "../state/types";
-import { getPartDefinition } from "../parts/catalog";
-import type { BoxRegion, CourseDefinition } from "./course";
+import { partBounds } from "../parts/geometry";
+import type { BoxCollider, BoxRegion, CourseDefinition } from "./course";
 
 export function regionBounds(region: BoxRegion) {
   return new Box3().setFromCenterAndSize(
@@ -22,20 +22,7 @@ export function courseColliders(course: CourseDefinition) {
 }
 export function inventionBounds(parts: InventionPart[]) {
   const bounds = new Box3();
-  for (const part of parts) {
-    const box = new Box3().setFromCenterAndSize(
-      new Vector3(),
-      new Vector3(...getPartDefinition(part.kind).size),
-    );
-    box.applyMatrix4(
-      new Matrix4().compose(
-        new Vector3(...part.position),
-        new Quaternion().setFromEuler(new Euler(...part.rotation)),
-        new Vector3(1, 1, 1),
-      ),
-    );
-    bounds.union(box);
-  }
+  for (const part of parts) bounds.union(partBounds(part));
   return parts.length
     ? bounds
     : new Box3(new Vector3(-1, 0, -1), new Vector3(1, 1, 1));
@@ -49,7 +36,7 @@ export function launchPlacement(parts: InventionPart[]) {
   };
 }
 
-export function colliderBounds(collider: import("./course").BoxCollider) {
+export function colliderBounds(collider: BoxCollider) {
   return new Box3()
     .setFromCenterAndSize(new Vector3(), new Vector3(...collider.size))
     .applyMatrix4(

@@ -1,4 +1,4 @@
-import { Box3, Euler, Matrix3, Matrix4, Quaternion, Vector3 } from "three";
+import { Euler, Matrix3, Matrix4, Quaternion, Vector3 } from "three";
 import { OBB } from "three/addons/math/OBB.js";
 import { getPartDefinition, type AttachmentPoint } from "../parts/catalog";
 import type {
@@ -9,6 +9,7 @@ import type {
   SocketEndpoint,
   Vec3,
 } from "../state/types";
+import { partBounds, partShapes } from "../parts/geometry";
 import { EDITOR } from "./config";
 
 const vector = (v: Vec3) => new Vector3(...v);
@@ -32,24 +33,8 @@ export function worldSocket(part: InventionPart, socket: AttachmentPoint) {
     normal: vector(socket.normal).applyQuaternion(rotation),
   };
 }
-export function partBounds(part: InventionPart) {
-  const box = new Box3().setFromCenterAndSize(
-    new Vector3(),
-    vector(getPartDefinition(part.kind).size),
-  );
-  return box.applyMatrix4(
-    new Matrix4().compose(
-      vector(part.position),
-      orientation(part),
-      new Vector3(1, 1, 1),
-    ),
-  );
-}
 function collisionBoxes(part: InventionPart) {
-  const definition = getPartDefinition(part.kind);
-  const boxes = definition.collisionBoxes ?? [
-    { size: definition.size, center: [0, 0, 0] as Vec3 },
-  ];
+  const boxes = partShapes(part);
   const rotation = orientation(part);
   const matrix = new Matrix3().setFromMatrix4(
     new Matrix4().makeRotationFromQuaternion(rotation),

@@ -478,17 +478,9 @@ main:focus {
   font: var(--heading-weight) var(--heading-section)/var(--heading-line)
     var(--font-body);
 }
-.modal p,
-.help-list {
+.modal p {
   font-size: var(--text-base);
   color: var(--muted);
-}
-.help-list {
-  padding-left: 20px;
-  margin: 20px 0;
-}
-.help-list li {
-  margin: 12px 0;
 }
 .field-label {
   display: block;

@@ -30,7 +30,7 @@ import {
 import { resolveConnectedTransform } from "../editor/connectedTransforms";
 import { EDITOR } from "../editor/config";
 
-const idlePlacement = { libraryDragging: false, placementFeedback: null };
+
 const loaded = loadProject();
 const freshProject = (): Project => ({
   schemaVersion: 2,
@@ -111,6 +111,15 @@ interface ProjectStore {
   redo: () => void;
   clear: () => boolean;
 }
+const idlePlacement: Pick<
+  ProjectStore,
+  "libraryDragging" | "placementFeedback" | "placementKind" | "placementTargets"
+> = {
+  libraryDragging: false,
+  placementFeedback: null,
+  placementKind: null,
+  placementTargets: [],
+};
 const snapshot = (project: Project): Assembly => ({
   parts: project.parts,
   connections: project.connections,
@@ -156,8 +165,6 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
       future: [],
       selectedId: null,
       ...idlePlacement,
-      placementKind: null,
-      placementTargets: [],
       mode: "translate",
       view: "build",
       editorMessage: message,
@@ -223,8 +230,6 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
     set({
       selectedId: result.part.id,
       ...idlePlacement,
-      placementKind: null,
-      placementTargets: [],
     });
     return true;
   };
@@ -257,8 +262,6 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
           : state.future.slice(1),
       selectedId: null,
       ...idlePlacement,
-      placementKind: null,
-      placementTargets: [],
       editorMessage: direction === "undo" ? "Edit undone." : "Edit restored.",
     });
   };
@@ -352,8 +355,6 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
       return true;
     },
     ...idlePlacement,
-    placementKind: null,
-    placementTargets: [],
     placementRotation: [0, 0, 0],
     editorMessage: "",
     storageWarning: loaded.warning ?? null,
@@ -374,31 +375,23 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
       if (!get().libraryDragging) return;
       set({
         ...idlePlacement,
-        placementKind: null,
-        placementTargets: [],
         editorMessage: "Drop inside the building area to add a piece.",
       });
     },
     rejectDrop: (editorMessage) =>
       set({
         ...idlePlacement,
-        placementKind: null,
-        placementTargets: [],
         editorMessage,
       }),
     navigate: (view) =>
       set({
         view,
         ...idlePlacement,
-        placementKind: null,
-        placementTargets: [],
       }),
     select: (selectedId) =>
       set({
         selectedId,
         ...idlePlacement,
-        placementKind: null,
-        placementTargets: [],
       }),
     setMode: (mode) => set({ mode }),
     rename: (name) =>
@@ -605,8 +598,6 @@ export const useProjectStore = create<ProjectStore>((set, get) => {
         future: [],
         selectedId: null,
         ...idlePlacement,
-        placementKind: null,
-        placementTargets: [],
         editorMessage:
           "Workspace reset. A copy is saved; Undo can also bring the pieces back.",
       });

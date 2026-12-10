@@ -74,7 +74,9 @@ src/
       course/              Reusable world geometry, shared GPU assets, static atmosphere, camera controls
       home/                One shared scene, DOM-aligned compositions, reused course/part models
   learning/                Pure observation, comparison, and optional guide rules
-  parts/catalog.ts         Shared typed part definitions and physical/functional metadata
+  parts/
+    catalog.ts             Shared typed part definitions and physical/functional metadata
+    geometry.ts            Shared editor-unit bounds and collision-box definitions
   editor/
     assembly.ts            Pure oriented collision, socket alignment, and connection rules
     connectedTransforms.ts Rigid group editing, external collision checks, and snapping
@@ -163,6 +165,8 @@ New records include the main body's maximum tilt, distinct rocks contacted by th
 The builder's lightbulb **Hints** control opens a compact, non-modal building guide. Previous/Next browse flotation, balance, power, cargo, and experimentation tips. Opening selects a useful starting tip from placed components, approximate weight/displacement, valid enabled drive connections, or the latest failed attempt for this project. Test observations are explicitly labelled as historical; tipping needs recorded evidence. Any supported shape can supply flotation, and hints never change parts, links, selection, or camera state. Escape/close returns focus to Hints; outside interaction or focus leaving dismisses it. The popover stays within the viewport and can scroll on short screens. The existing workspace tour and result-specific Nudge/Clue/Explain guide remain available for their distinct purposes.
 
 Beyond the screen uses brighter green and purple foreground variants while the original material colors remain unchanged. Their contrast against the homepage navy background is 7.73:1 and 8.33:1 respectively; both also exceed 4.5:1 on the lighter interface surfaces.
+
+The editor, course launch placement, and physics assembly share `parts/geometry.ts` for part bounds and collision boxes. Homepage opening compositions live in `HomeModels.tsx`; `HomeWorld.tsx` owns their frame updates and shared canvas. Pending placement resets stay centralized in the project store. These boundaries preserve the existing coordinates, collision approximations, animations, and serialized project format.
 
 ## Physics model and limitations
 
